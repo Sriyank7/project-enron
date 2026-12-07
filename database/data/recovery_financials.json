@@ -1,0 +1,659 @@
+[
+  {
+    "_id": { "$oid": "670000000000000000000101" },
+    "company_id": { "$oid": "660000000000000000000001" },
+    "ticker": "AAPL",
+    "snapshot_type": "DISTRESS",
+    "period": { "year": 1997, "quarter": 2, "label": "FY1997-Q2" },
+    "income_statement": {
+      "revenue_usd": 1630000000,
+      "operating_expenses_usd": 1890000000,
+      "ebitda_usd": -180000000,
+      "net_income_usd": -708000000,
+      "earnings_per_share": -5.70
+    },
+    "balance_sheet": {
+      "total_assets_usd": 4233000000,
+      "total_liabilities_usd": 2976000000,
+      "equity_usd": 1257000000,
+      "current_assets_usd": 1642000000,
+      "current_liabilities_usd": 1702000000,
+      "long_term_debt_usd": 980000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": -1033000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -296000000,
+      "investing_cf_usd": -141000000,
+      "financing_cf_usd": 88000000,
+      "free_cash_flow_usd": -437000000,
+      "capex_usd": 141000000
+    },
+    "computed_scores": {
+      "altman_z_score": 1.42,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -2.18,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": -118.2,
+      "working_capital_ratio": -0.036
+    },
+    "red_flags": [
+      { "flag_type": "NEGATIVE_FCF", "severity": "HIGH", "description": "Free cash flow negative for 3rd consecutive quarter" },
+      { "flag_type": "Z_SCORE_DISTRESS", "severity": "HIGH", "description": "Altman Z-Score 1.42 — below 1.81 distress threshold" },
+      { "flag_type": "NET_LOSS", "severity": "HIGH", "description": "Net loss of $708M on revenue of $1.63B — 43% loss margin" },
+      { "flag_type": "WORKING_CAPITAL_NEGATIVE", "severity": "MEDIUM", "description": "Current liabilities exceed current assets by $60M" }
+    ],
+    "key_events_this_period": [
+      "Gil Amelio fired as CEO — Steve Jobs returns as interim CEO September 1997",
+      "Microsoft invests $150M — cash crisis averted",
+      "Board restructured completely"
+    ],
+    "data_source": "SEC EDGAR 10-K 1997 / Apple Annual Report",
+    "filed_date": "1997-10-15",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000102" },
+    "company_id": { "$oid": "660000000000000000000001" },
+    "ticker": "AAPL",
+    "snapshot_type": "TURNAROUND",
+    "period": { "year": 1998, "quarter": 4, "label": "FY1998-Q4" },
+    "income_statement": {
+      "revenue_usd": 5941000000,
+      "operating_expenses_usd": 5484000000,
+      "ebitda_usd": 457000000,
+      "net_income_usd": 309000000,
+      "earnings_per_share": 0.94
+    },
+    "balance_sheet": {
+      "total_assets_usd": 4289000000,
+      "total_liabilities_usd": 2716000000,
+      "equity_usd": 1573000000,
+      "current_assets_usd": 2310000000,
+      "current_liabilities_usd": 1520000000,
+      "long_term_debt_usd": 954000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": -698000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 796000000,
+      "investing_cf_usd": -514000000,
+      "financing_cf_usd": -82000000,
+      "free_cash_flow_usd": 282000000,
+      "capex_usd": 514000000
+    },
+    "computed_scores": {
+      "altman_z_score": 2.61,
+      "altman_zone": "GREY",
+      "beneish_m_score": -2.54,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": 13.4,
+      "working_capital_ratio": 0.185
+    },
+    "red_flags": [
+      { "flag_type": "RETAINED_EARNINGS_NEGATIVE", "severity": "LOW", "description": "Retained earnings still negative — legacy of prior losses, improving" }
+    ],
+    "positive_signals": [
+      { "signal": "FCF_POSITIVE", "description": "Free cash flow turned positive — first time in 3 years" },
+      { "signal": "REVENUE_GROWTH", "description": "iMac launch drove $5.94B revenue — up 8.7% YoY" },
+      { "signal": "Z_SCORE_RECOVERING", "description": "Z-Score jumped from 1.42 to 2.61 in 12 months" }
+    ],
+    "key_events_this_period": [
+      "iMac G3 launched August 1998 — 800,000 units sold in first 5 months",
+      "Product line reduced from 40 to 4 core products",
+      "Supply chain restructuring completed — operating costs cut 35%"
+    ],
+    "data_source": "SEC EDGAR 10-K 1998 / Apple Annual Report",
+    "filed_date": "1998-12-01",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000103" },
+    "company_id": { "$oid": "660000000000000000000001" },
+    "ticker": "AAPL",
+    "snapshot_type": "RECOVERY",
+    "period": { "year": 2001, "quarter": 4, "label": "FY2001-Q4" },
+    "income_statement": {
+      "revenue_usd": 5363000000,
+      "operating_expenses_usd": 4920000000,
+      "ebitda_usd": 443000000,
+      "net_income_usd": -25000000,
+      "earnings_per_share": -0.07
+    },
+    "balance_sheet": {
+      "total_assets_usd": 6021000000,
+      "total_liabilities_usd": 2702000000,
+      "equity_usd": 3319000000,
+      "current_assets_usd": 3815000000,
+      "current_liabilities_usd": 1518000000,
+      "long_term_debt_usd": 316000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 1560000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 185000000,
+      "investing_cf_usd": -1391000000,
+      "financing_cf_usd": 18000000,
+      "free_cash_flow_usd": -1206000000,
+      "capex_usd": 232000000
+    },
+    "computed_scores": {
+      "altman_z_score": 3.84,
+      "altman_zone": "SAFE",
+      "beneish_m_score": -2.87,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": 3.5,
+      "working_capital_ratio": 0.547
+    },
+    "red_flags": [],
+    "positive_signals": [
+      { "signal": "Z_SCORE_SAFE_ZONE", "description": "Z-Score 3.84 — fully recovered into safe zone" },
+      { "signal": "DEBT_REDUCTION", "description": "Long-term debt reduced from $980M to $316M" },
+      { "signal": "EQUITY_GROWTH", "description": "Equity grew from $1.26B to $3.32B in 4 years" },
+      { "signal": "iPod_LAUNCH", "description": "iPod launched October 2001 — new revenue category created" }
+    ],
+    "key_events_this_period": [
+      "iPod launched October 2001 — beginning of hardware ecosystem",
+      "iTunes announced January 2001 — digital distribution strategy begins",
+      "Cash reserves at $4.3B — fortress balance sheet established"
+    ],
+    "data_source": "SEC EDGAR 10-K 2001 / Apple Annual Report",
+    "filed_date": "2001-12-10",
+    "restated": false
+  },
+
+  {
+    "_id": { "$oid": "670000000000000000000201" },
+    "company_id": { "$oid": "660000000000000000000002" },
+    "ticker": "MVL",
+    "snapshot_type": "DISTRESS",
+    "period": { "year": 1996, "quarter": 4, "label": "FY1996-Q4" },
+    "income_statement": {
+      "revenue_usd": 745000000,
+      "operating_expenses_usd": 1020000000,
+      "ebitda_usd": -198000000,
+      "net_income_usd": -464000000,
+      "earnings_per_share": -4.80
+    },
+    "balance_sheet": {
+      "total_assets_usd": 1412000000,
+      "total_liabilities_usd": 1698000000,
+      "equity_usd": -286000000,
+      "current_assets_usd": 310000000,
+      "current_liabilities_usd": 498000000,
+      "long_term_debt_usd": 1200000000,
+      "off_balance_sheet_debt_usd": 50000000,
+      "retained_earnings_usd": -512000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -142000000,
+      "investing_cf_usd": -88000000,
+      "financing_cf_usd": 196000000,
+      "free_cash_flow_usd": -230000000,
+      "capex_usd": 88000000
+    },
+    "computed_scores": {
+      "altman_z_score": 0.68,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -1.44,
+      "beneish_manipulation": true,
+      "revenue_cf_divergence_pct": -119.1,
+      "working_capital_ratio": -0.376
+    },
+    "red_flags": [
+      { "flag_type": "NEGATIVE_EQUITY", "severity": "CRITICAL", "description": "Total liabilities exceed total assets — technically insolvent" },
+      { "flag_type": "Z_SCORE_TERMINAL", "severity": "CRITICAL", "description": "Z-Score 0.68 — deep distress, bankruptcy imminent" },
+      { "flag_type": "DEBT_UNSUSTAINABLE", "severity": "CRITICAL", "description": "Long-term debt $1.2B vs revenue $745M — 161% debt-to-revenue ratio" },
+      { "flag_type": "M_SCORE_MANIPULATION", "severity": "HIGH", "description": "Beneish M-Score -1.44 — above manipulation threshold, revenue may be inflated" },
+      { "flag_type": "NEGATIVE_FCF", "severity": "HIGH", "description": "Free cash flow -$230M — cannot service debt obligations" }
+    ],
+    "key_events_this_period": [
+      "Filed Chapter 11 bankruptcy December 27, 1996",
+      "Stock fell from $35.75 to $2.38",
+      "Comic book market had collapsed 70% since 1993 peak"
+    ],
+    "data_source": "SEC EDGAR 10-K 1996 / Chapter 11 Filing Documents",
+    "filed_date": "1997-03-15",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000202" },
+    "company_id": { "$oid": "660000000000000000000002" },
+    "ticker": "MVL",
+    "snapshot_type": "TURNAROUND",
+    "period": { "year": 1999, "quarter": 4, "label": "FY1999-Q4" },
+    "income_statement": {
+      "revenue_usd": 415000000,
+      "operating_expenses_usd": 368000000,
+      "ebitda_usd": 47000000,
+      "net_income_usd": 19000000,
+      "earnings_per_share": 0.18
+    },
+    "balance_sheet": {
+      "total_assets_usd": 868000000,
+      "total_liabilities_usd": 612000000,
+      "equity_usd": 256000000,
+      "current_assets_usd": 287000000,
+      "current_liabilities_usd": 198000000,
+      "long_term_debt_usd": 414000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": -88000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 64000000,
+      "investing_cf_usd": -22000000,
+      "financing_cf_usd": -41000000,
+      "free_cash_flow_usd": 42000000,
+      "capex_usd": 22000000
+    },
+    "computed_scores": {
+      "altman_z_score": 1.74,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -2.11,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": 15.4,
+      "working_capital_ratio": 0.104
+    },
+    "red_flags": [
+      { "flag_type": "Z_SCORE_DISTRESS", "severity": "MEDIUM", "description": "Z-Score still below 1.81 — watch closely but improving" }
+    ],
+    "positive_signals": [
+      { "signal": "FCF_POSITIVE", "description": "First positive FCF since bankruptcy — $42M operating surplus" },
+      { "signal": "DEBT_RESTRUCTURED", "description": "Long-term debt reduced from $1.2B to $414M through court restructuring" },
+      { "signal": "POSITIVE_EQUITY", "description": "Equity turned positive — $256M vs -$286M at bankruptcy" },
+      { "signal": "LICENSING_GROWTH", "description": "Spider-Man and X-Men film licensing agreements signed" }
+    ],
+    "key_events_this_period": [
+      "Emerged from Chapter 11 October 1998 — debt restructured under court supervision",
+      "Peter Cuneo appointed CEO — 6th successful turnaround in career",
+      "Operating costs cut from $210M to $160M in 18 months"
+    ],
+    "data_source": "SEC EDGAR 10-K 1999 / Marvel Post-Bankruptcy Filings",
+    "filed_date": "2000-03-10",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000203" },
+    "company_id": { "$oid": "660000000000000000000002" },
+    "ticker": "MVL",
+    "snapshot_type": "RECOVERY",
+    "period": { "year": 2004, "quarter": 4, "label": "FY2004-Q4" },
+    "income_statement": {
+      "revenue_usd": 1246000000,
+      "operating_expenses_usd": 988000000,
+      "ebitda_usd": 258000000,
+      "net_income_usd": 156000000,
+      "earnings_per_share": 1.44
+    },
+    "balance_sheet": {
+      "total_assets_usd": 2108000000,
+      "total_liabilities_usd": 872000000,
+      "equity_usd": 1236000000,
+      "current_assets_usd": 890000000,
+      "current_liabilities_usd": 310000000,
+      "long_term_debt_usd": 562000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 412000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 248000000,
+      "investing_cf_usd": -88000000,
+      "financing_cf_usd": -62000000,
+      "free_cash_flow_usd": 160000000,
+      "capex_usd": 88000000
+    },
+    "computed_scores": {
+      "altman_z_score": 2.92,
+      "altman_zone": "SAFE",
+      "beneish_m_score": -2.68,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": 19.9,
+      "working_capital_ratio": 0.370
+    },
+    "red_flags": [],
+    "positive_signals": [
+      { "signal": "Z_SCORE_SAFE", "description": "Z-Score 2.92 — fully in safe zone, 8 years after bankruptcy" },
+      { "signal": "REVENUE_TRIPLED", "description": "Revenue $1.24B vs $415M in 1999 — driven entirely by licensing" },
+      { "signal": "POSITIVE_RETAINED_EARNINGS", "description": "Retained earnings $412M — debt from bankruptcy fully absorbed" },
+      { "signal": "FILM_PIPELINE", "description": "Spider-Man 2 and X2 both exceeded $400M box office — IP value proven" }
+    ],
+    "key_events_this_period": [
+      "Spider-Man 2 released 2004 — $789M global box office",
+      "Signed $525M credit facility using IP characters as collateral — self-financing film studio",
+      "Acquisition by Disney announced 2009 for $4B"
+    ],
+    "data_source": "SEC EDGAR 10-K 2004 / Marvel Entertainment Annual Report",
+    "filed_date": "2005-03-08",
+    "restated": false
+  },
+
+  {
+    "_id": { "$oid": "670000000000000000000301" },
+    "company_id": { "$oid": "660000000000000000000003" },
+    "ticker": "F",
+    "snapshot_type": "DISTRESS",
+    "period": { "year": 2008, "quarter": 4, "label": "FY2008-Q4" },
+    "income_statement": {
+      "revenue_usd": 146277000000,
+      "operating_expenses_usd": 161086000000,
+      "ebitda_usd": -8400000000,
+      "net_income_usd": -14672000000,
+      "earnings_per_share": -6.46
+    },
+    "balance_sheet": {
+      "total_assets_usd": 222977000000,
+      "total_liabilities_usd": 228000000000,
+      "equity_usd": -5023000000,
+      "current_assets_usd": 52140000000,
+      "current_liabilities_usd": 69800000000,
+      "long_term_debt_usd": 106600000000,
+      "off_balance_sheet_debt_usd": 8200000000,
+      "retained_earnings_usd": -12400000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -7000000000,
+      "investing_cf_usd": -2800000000,
+      "financing_cf_usd": 6200000000,
+      "free_cash_flow_usd": -9800000000,
+      "capex_usd": 5800000000
+    },
+    "computed_scores": {
+      "altman_z_score": 0.91,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -2.05,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": -104.8,
+      "working_capital_ratio": -0.252
+    },
+    "red_flags": [
+      { "flag_type": "NEGATIVE_EQUITY", "severity": "CRITICAL", "description": "Liabilities exceed assets by $5B — technically insolvent" },
+      { "flag_type": "Z_SCORE_DISTRESS", "severity": "CRITICAL", "description": "Z-Score 0.91 — deep distress zone, peer companies filing bankruptcy" },
+      { "flag_type": "MASSIVE_NET_LOSS", "severity": "CRITICAL", "description": "Net loss $14.7B — largest in Ford history" },
+      { "flag_type": "NEGATIVE_FCF", "severity": "HIGH", "description": "Free cash flow -$9.8B — burning cash at unsustainable rate" },
+      { "flag_type": "JUNK_CREDIT", "severity": "HIGH", "description": "Credit rating junk across all 3 agencies — capital markets closed" }
+    ],
+    "key_events_this_period": [
+      "GM and Chrysler accepted government bailout — Ford declined, relying on 2006 pre-crisis credit line",
+      "Global auto sales fell 18% — industry-wide collapse",
+      "Stock hit $1.01 — 87.5% decline from peak"
+    ],
+    "data_source": "SEC EDGAR 10-K 2008 / Ford Annual Report",
+    "filed_date": "2009-02-17",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000302" },
+    "company_id": { "$oid": "660000000000000000000003" },
+    "ticker": "F",
+    "snapshot_type": "TURNAROUND",
+    "period": { "year": 2009, "quarter": 4, "label": "FY2009-Q4" },
+    "income_statement": {
+      "revenue_usd": 118308000000,
+      "operating_expenses_usd": 115708000000,
+      "ebitda_usd": 4200000000,
+      "net_income_usd": 2717000000,
+      "earnings_per_share": 0.86
+    },
+    "balance_sheet": {
+      "total_assets_usd": 194400000000,
+      "total_liabilities_usd": 194800000000,
+      "equity_usd": -400000000,
+      "current_assets_usd": 48200000000,
+      "current_liabilities_usd": 51900000000,
+      "long_term_debt_usd": 98400000000,
+      "off_balance_sheet_debt_usd": 3100000000,
+      "retained_earnings_usd": -8200000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 1400000000,
+      "investing_cf_usd": -1900000000,
+      "financing_cf_usd": -1600000000,
+      "free_cash_flow_usd": -500000000,
+      "capex_usd": 4200000000
+    },
+    "computed_scores": {
+      "altman_z_score": 1.38,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -2.29,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": 1.2,
+      "working_capital_ratio": -0.038
+    },
+    "red_flags": [
+      { "flag_type": "Z_SCORE_DISTRESS", "severity": "MEDIUM", "description": "Z-Score 1.38 — still distress but recovering rapidly" }
+    ],
+    "positive_signals": [
+      { "signal": "NET_INCOME_POSITIVE", "description": "Net income $2.7B — first profitable full year since 2005" },
+      { "signal": "OPERATING_CF_POSITIVE", "description": "Operating cash flow turned positive — first time in 4 years" },
+      { "signal": "JLR_SOLD", "description": "Jaguar Land Rover sold to Tata for $2.3B — non-core asset divestiture" },
+      { "signal": "NO_BAILOUT", "description": "Only Detroit automaker to survive without government rescue" }
+    ],
+    "key_events_this_period": [
+      "Sold Jaguar and Land Rover to Tata Motors $2.3B",
+      "One Ford strategy launched — global platform sharing",
+      "UAW contract renegotiated — $800 per vehicle labour cost reduction"
+    ],
+    "data_source": "SEC EDGAR 10-K 2009 / Ford Annual Report",
+    "filed_date": "2010-02-25",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000303" },
+    "company_id": { "$oid": "660000000000000000000003" },
+    "ticker": "F",
+    "snapshot_type": "RECOVERY",
+    "period": { "year": 2011, "quarter": 4, "label": "FY2011-Q4" },
+    "income_statement": {
+      "revenue_usd": 136264000000,
+      "operating_expenses_usd": 126944000000,
+      "ebitda_usd": 9320000000,
+      "net_income_usd": 20213000000,
+      "earnings_per_share": 4.94
+    },
+    "balance_sheet": {
+      "total_assets_usd": 178348000000,
+      "total_liabilities_usd": 162888000000,
+      "equity_usd": 15460000000,
+      "current_assets_usd": 58400000000,
+      "current_liabilities_usd": 47800000000,
+      "long_term_debt_usd": 74900000000,
+      "off_balance_sheet_debt_usd": 1200000000,
+      "retained_earnings_usd": 9800000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 7000000000,
+      "investing_cf_usd": -4500000000,
+      "financing_cf_usd": -3200000000,
+      "free_cash_flow_usd": 2500000000,
+      "capex_usd": 5400000000
+    },
+    "computed_scores": {
+      "altman_z_score": 2.44,
+      "altman_zone": "GREY",
+      "beneish_m_score": -2.61,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": 5.1,
+      "working_capital_ratio": 0.226
+    },
+    "red_flags": [],
+    "positive_signals": [
+      { "signal": "EQUITY_RESTORED", "description": "Equity $15.5B — fully recovered from -$5B in 2008" },
+      { "signal": "POSITIVE_RETAINED_EARNINGS", "description": "Retained earnings positive for first time since crisis" },
+      { "signal": "STRONG_FCF", "description": "Free cash flow $2.5B — sustainable operational surplus" },
+      { "signal": "STOCK_RECOVERED", "description": "Stock at $10.31 — 920% recovery from $1.01 trough" }
+    ],
+    "key_events_this_period": [
+      "Ford named most improved brand in J.D. Power quality survey",
+      "F-150 remains best-selling vehicle in America for 30th consecutive year",
+      "Investment grade credit rating restored by S&P"
+    ],
+    "data_source": "SEC EDGAR 10-K 2011 / Ford Annual Report",
+    "filed_date": "2012-02-21",
+    "restated": false
+  },
+
+  {
+    "_id": { "$oid": "670000000000000000000401" },
+    "company_id": { "$oid": "660000000000000000000004" },
+    "ticker": "NFLX",
+    "snapshot_type": "DISTRESS",
+    "period": { "year": 2011, "quarter": 3, "label": "FY2011-Q3" },
+    "income_statement": {
+      "revenue_usd": 821800000,
+      "operating_expenses_usd": 798200000,
+      "ebitda_usd": 23600000,
+      "net_income_usd": 62500000,
+      "earnings_per_share": 1.16
+    },
+    "balance_sheet": {
+      "total_assets_usd": 2343400000,
+      "total_liabilities_usd": 2017800000,
+      "equity_usd": 325600000,
+      "current_assets_usd": 1448200000,
+      "current_liabilities_usd": 738400000,
+      "long_term_debt_usd": 900000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 188000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -422400000,
+      "investing_cf_usd": -66800000,
+      "financing_cf_usd": 510600000,
+      "free_cash_flow_usd": -489200000,
+      "capex_usd": 66800000
+    },
+    "computed_scores": {
+      "altman_z_score": 1.68,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -2.31,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": -151.4,
+      "working_capital_ratio": 0.488
+    },
+    "red_flags": [
+      { "flag_type": "SUBSCRIBER_COLLAPSE", "severity": "CRITICAL", "description": "Lost 800,000 subscribers in single quarter — first decline in company history" },
+      { "flag_type": "NEGATIVE_OPERATING_CF", "severity": "HIGH", "description": "Operating cash flow -$422M due to content licensing obligations" },
+      { "flag_type": "Z_SCORE_DISTRESS", "severity": "HIGH", "description": "Z-Score 1.68 — below 1.81 distress threshold" },
+      { "flag_type": "STRATEGY_EXECUTION_FAILURE", "severity": "CRITICAL", "description": "Qwikster announcement destroyed subscriber trust — 75% stock decline in 4 months" }
+    ],
+    "key_events_this_period": [
+      "Qwikster split announced September 2011 — stock collapsed 75%",
+      "800,000 subscribers lost in Q3 2011",
+      "CEO Reed Hastings publicly apologised — rare CEO admission of error"
+    ],
+    "data_source": "SEC EDGAR 10-Q Q3 2011 / Netflix Investor Relations",
+    "filed_date": "2011-11-04",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000402" },
+    "company_id": { "$oid": "660000000000000000000004" },
+    "ticker": "NFLX",
+    "snapshot_type": "TURNAROUND",
+    "period": { "year": 2012, "quarter": 4, "label": "FY2012-Q4" },
+    "income_statement": {
+      "revenue_usd": 945000000,
+      "operating_expenses_usd": 932000000,
+      "ebitda_usd": 13000000,
+      "net_income_usd": 7900000,
+      "earnings_per_share": 0.13
+    },
+    "balance_sheet": {
+      "total_assets_usd": 3967400000,
+      "total_liabilities_usd": 3486000000,
+      "equity_usd": 481400000,
+      "current_assets_usd": 1817400000,
+      "current_liabilities_usd": 1022000000,
+      "long_term_debt_usd": 900000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 245000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -127000000,
+      "investing_cf_usd": -58000000,
+      "financing_cf_usd": 384000000,
+      "free_cash_flow_usd": -185000000,
+      "capex_usd": 58000000
+    },
+    "computed_scores": {
+      "altman_z_score": 2.18,
+      "altman_zone": "GREY",
+      "beneish_m_score": -2.48,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": -13.4,
+      "working_capital_ratio": 0.588
+    },
+    "red_flags": [
+      { "flag_type": "NEGATIVE_FCF", "severity": "LOW", "description": "FCF negative due to heavy content investment — deliberate strategic spend" }
+    ],
+    "positive_signals": [
+      { "signal": "SUBSCRIBERS_RECOVERED", "description": "27M subscribers by end 2012 — above pre-crisis level of 25M" },
+      { "signal": "Z_SCORE_GREY_ZONE", "description": "Z-Score 2.18 — out of distress, entering grey zone" },
+      { "signal": "INTERNATIONAL_EXPANSION", "description": "Launched in UK, Ireland, Latin America — revenue diversification" },
+      { "signal": "ORIGINAL_CONTENT", "description": "House of Cards S1 announced — $100M content investment" }
+    ],
+    "key_events_this_period": [
+      "Qwikster cancelled — brand crisis resolved within 3 months of announcement",
+      "Subscriber base recovered above pre-crisis level",
+      "International expansion: UK, Ireland launched 2012"
+    ],
+    "data_source": "SEC EDGAR 10-K 2012 / Netflix Annual Report",
+    "filed_date": "2013-02-01",
+    "restated": false
+  },
+  {
+    "_id": { "$oid": "670000000000000000000403" },
+    "company_id": { "$oid": "660000000000000000000004" },
+    "ticker": "NFLX",
+    "snapshot_type": "RECOVERY",
+    "period": { "year": 2015, "quarter": 4, "label": "FY2015-Q4" },
+    "income_statement": {
+      "revenue_usd": 6779500000,
+      "operating_expenses_usd": 6555000000,
+      "ebitda_usd": 224500000,
+      "net_income_usd": 122641000000,
+      "earnings_per_share": 2.79
+    },
+    "balance_sheet": {
+      "total_assets_usd": 10202800000,
+      "total_liabilities_usd": 8895900000,
+      "equity_usd": 1306900000,
+      "current_assets_usd": 5457300000,
+      "current_liabilities_usd": 3040700000,
+      "long_term_debt_usd": 2371000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 749000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -1475700000,
+      "investing_cf_usd": -98200000,
+      "financing_cf_usd": 1712900000,
+      "free_cash_flow_usd": -1573900000,
+      "capex_usd": 98200000
+    },
+    "computed_scores": {
+      "altman_z_score": 3.12,
+      "altman_zone": "SAFE",
+      "beneish_m_score": -2.72,
+      "beneish_manipulation": false,
+      "revenue_cf_divergence_pct": -21.8,
+      "working_capital_ratio": 0.781
+    },
+    "red_flags": [],
+    "positive_signals": [
+      { "signal": "Z_SCORE_SAFE", "description": "Z-Score 3.12 — fully in safe zone, 4 years post-crisis" },
+      { "signal": "REVENUE_DOUBLED", "description": "Revenue $6.78B vs $3.2B in 2011 — 112% growth post-crisis" },
+      { "signal": "SUBSCRIBER_DOMINANCE", "description": "75M global subscribers — dominant streaming platform globally" },
+      { "signal": "STOCK_1000_PCT", "description": "Stock at $700 — 1,000%+ recovery from $64 trough" },
+      { "signal": "ORIGINAL_CONTENT_VALIDATED", "description": "House of Cards, Orange is the New Black, Narcos — original content proven" }
+    ],
+    "key_events_this_period": [
+      "75M subscribers globally — 4x growth from 2011 crisis level",
+      "Original content Emmy and Golden Globe nominations — content strategy validated",
+      "Expanded to 190 countries by January 2016"
+    ],
+    "data_source": "SEC EDGAR 10-K 2015 / Netflix Annual Report",
+    "filed_date": "2016-01-29",
+    "restated": false
+  }
+]

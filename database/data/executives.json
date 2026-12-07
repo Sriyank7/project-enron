@@ -1,0 +1,129 @@
+[
+  {
+    "_id": { "$oid": "652000000000000000000001" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "name": "Kenneth L. Lay",
+    "role": "Chairman & CEO",
+    "tenure": { "start_date": "1985-02-01", "end_date": "2002-01-23", "departure_reason": "Resigned under board pressure after SEC investigation" },
+    "education": "PhD Economics, University of Houston",
+    "compensation": [
+      { "year": 1996, "base_salary_usd": 990000, "bonus_usd": 2300000, "stock_options_granted": 500000, "stock_options_exercised": 0, "total_compensation_usd": 3290000 },
+      { "year": 1997, "base_salary_usd": 1050000, "bonus_usd": 3600000, "stock_options_granted": 600000, "stock_options_exercised": 100000, "total_compensation_usd": 4650000 },
+      { "year": 1998, "base_salary_usd": 1200000, "bonus_usd": 4200000, "stock_options_granted": 800000, "stock_options_exercised": 250000, "total_compensation_usd": 5400000 },
+      { "year": 1999, "base_salary_usd": 1300000, "bonus_usd": 5400000, "stock_options_granted": 1000000, "stock_options_exercised": 400000, "total_compensation_usd": 6700000 },
+      { "year": 2000, "base_salary_usd": 1400000, "bonus_usd": 7400000, "stock_options_granted": 1500000, "stock_options_exercised": 850000, "total_compensation_usd": 8800000 },
+      { "year": 2001, "base_salary_usd": 1400000, "bonus_usd": 0, "stock_options_granted": 0, "stock_options_exercised": 0, "total_compensation_usd": 1400000 }
+    ],
+    "insider_trades": [
+      { "date": "1999-08-15", "type": "SELL", "shares": 200000, "price_per_share": 55.20, "total_value_usd": 11040000, "days_before_collapse": 839, "sec_filing": "Form 4 — SEC EDGAR" },
+      { "date": "2000-03-22", "type": "SELL", "shares": 350000, "price_per_share": 68.50, "total_value_usd": 23975000, "days_before_collapse": 620, "sec_filing": "Form 4 — SEC EDGAR" },
+      { "date": "2000-09-15", "type": "SELL", "shares": 400000, "price_per_share": 79.40, "total_value_usd": 31760000, "days_before_collapse": 443, "sec_filing": "Form 4 — SEC EDGAR" },
+      { "date": "2001-04-12", "type": "SELL", "shares": 350000, "price_per_share": 60.20, "total_value_usd": 21070000, "days_before_collapse": 234, "sec_filing": "Form 4 — SEC EDGAR", "flag": "CRITICAL — Sold while publicly stating Enron stock was a great buy" },
+      { "date": "2001-07-18", "type": "SELL", "shares": 400000, "price_per_share": 47.80, "total_value_usd": 19120000, "days_before_collapse": 137, "sec_filing": "Form 4 — SEC EDGAR", "flag": "CRITICAL" }
+    ],
+    "total_insider_sales_usd": 106965000,
+    "board_memberships": [
+      { "company": "Compaq Computer", "role": "Director", "from": "1997", "to": "2001" },
+      { "company": "Eli Lilly", "role": "Director", "from": "1993", "to": "2001" }
+    ],
+    "criminal_outcome": "Convicted on 10 counts of fraud and conspiracy. Died of heart attack July 5, 2006 before sentencing.",
+    "red_flags": [
+      { "flag_type": "INSIDER_SELLING_WHILE_PROMOTING", "date": "2001-04-12", "description": "Lay sent internal email urging employees to buy Enron stock in their 401k while simultaneously selling his own shares." },
+      { "flag_type": "COMPENSATION_VS_PERFORMANCE", "date": "2001-01-01", "description": "Compensation grew 167% from 1996-2000 while actual free cash flow was negative every year." }
+    ]
+  },
+  {
+    "_id": { "$oid": "652000000000000000000002" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "name": "Jeffrey K. Skilling",
+    "role": "President & CEO (COO prior to 2001)",
+    "tenure": { "start_date": "1990-01-01", "end_date": "2001-08-14", "departure_reason": "Resigned abruptly citing 'personal reasons' — 6 months before collapse. Resignation itself flagged as CRITICAL red flag." },
+    "education": "MBA, Harvard Business School",
+    "compensation": [
+      { "year": 1996, "base_salary_usd": 850000, "bonus_usd": 1800000, "stock_options_granted": 600000, "stock_options_exercised": 50000, "total_compensation_usd": 2650000 },
+      { "year": 1997, "base_salary_usd": 950000, "bonus_usd": 3200000, "stock_options_granted": 750000, "stock_options_exercised": 150000, "total_compensation_usd": 4150000 },
+      { "year": 1998, "base_salary_usd": 1000000, "bonus_usd": 4900000, "stock_options_granted": 900000, "stock_options_exercised": 300000, "total_compensation_usd": 5900000 },
+      { "year": 1999, "base_salary_usd": 1100000, "bonus_usd": 5600000, "stock_options_granted": 1100000, "stock_options_exercised": 600000, "total_compensation_usd": 6700000 },
+      { "year": 2000, "base_salary_usd": 1300000, "bonus_usd": 6800000, "stock_options_granted": 1200000, "stock_options_exercised": 900000, "total_compensation_usd": 8100000 },
+      { "year": 2001, "base_salary_usd": 750000, "bonus_usd": 0, "stock_options_granted": 0, "stock_options_exercised": 0, "total_compensation_usd": 750000 }
+    ],
+    "insider_trades": [
+      { "date": "2000-01-28", "type": "SELL", "shares": 100000, "price_per_share": 68.20, "total_value_usd": 6820000, "days_before_collapse": 674, "sec_filing": "Form 4" },
+      { "date": "2000-07-10", "type": "SELL", "shares": 200000, "price_per_share": 80.60, "total_value_usd": 16120000, "days_before_collapse": 510, "sec_filing": "Form 4" },
+      { "date": "2001-01-24", "type": "SELL", "shares": 500000, "price_per_share": 70.50, "total_value_usd": 35250000, "days_before_collapse": 312, "sec_filing": "Form 4", "flag": "CRITICAL — Largest single sale. Occurred 7 months before collapse." },
+      { "date": "2001-05-15", "type": "SELL", "shares": 300000, "price_per_share": 58.00, "total_value_usd": 17400000, "days_before_collapse": 201, "sec_filing": "Form 4", "flag": "CRITICAL" }
+    ],
+    "total_insider_sales_usd": 75590000,
+    "board_memberships": [],
+    "criminal_outcome": "Convicted on 19 counts of fraud, conspiracy and insider trading. Sentenced to 24 years (reduced to 14 years). Released February 2019.",
+    "red_flags": [
+      { "flag_type": "SUDDEN_CEO_RESIGNATION", "date": "2001-08-14", "description": "CEO resignation with 6 months remaining of stock option vesting — highly unusual. Resigned citing personal reasons with no succession plan." },
+      { "flag_type": "INSIDER_SELLING_ACCELERATION", "date": "2001-01-24", "description": "Accelerated option exercise and share sale in Jan 2001 — 10 months before collapse." }
+    ]
+  },
+  {
+    "_id": { "$oid": "652000000000000000000003" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "name": "Andrew S. Fastow",
+    "role": "Chief Financial Officer",
+    "tenure": { "start_date": "1998-03-01", "end_date": "2001-10-24", "departure_reason": "Placed on leave and subsequently fired as SEC investigation focused on SPE structures he designed" },
+    "education": "MBA, Northwestern University (Kellogg)",
+    "compensation": [
+      { "year": 1998, "base_salary_usd": 800000, "bonus_usd": 2200000, "stock_options_granted": 400000, "stock_options_exercised": 0, "total_compensation_usd": 3000000 },
+      { "year": 1999, "base_salary_usd": 900000, "bonus_usd": 3800000, "stock_options_granted": 600000, "stock_options_exercised": 100000, "total_compensation_usd": 4700000 },
+      { "year": 2000, "base_salary_usd": 1000000, "bonus_usd": 5200000, "stock_options_granted": 800000, "stock_options_exercised": 320000, "total_compensation_usd": 6200000 },
+      { "year": 2001, "base_salary_usd": 500000, "bonus_usd": 0, "stock_options_granted": 0, "stock_options_exercised": 0, "total_compensation_usd": 500000 }
+    ],
+    "insider_trades": [
+      { "date": "2000-05-18", "type": "SELL", "shares": 120000, "price_per_share": 74.80, "total_value_usd": 8976000, "days_before_collapse": 563, "sec_filing": "Form 4" },
+      { "date": "2000-11-10", "type": "SELL", "shares": 200000, "price_per_share": 82.00, "total_value_usd": 16400000, "days_before_collapse": 387, "sec_filing": "Form 4", "flag": "CRITICAL" }
+    ],
+    "total_insider_sales_usd": 30000000,
+    "spe_personal_profit_usd": 30000000,
+    "criminal_outcome": "Pleaded guilty to wire fraud and securities fraud. Sentenced to 6 years. Key government witness against Lay and Skilling.",
+    "red_flags": [
+      { "flag_type": "CFO_SPE_CONFLICT", "date": "1999-06-01", "description": "CFO personally managed and profited from LJM entities that were supposed to be independent — direct conflict of interest approved by board." },
+      { "flag_type": "SUDDEN_CFO_DEPARTURE", "date": "2001-10-24", "description": "CFO departure simultaneous with SEC investigation — highest severity signal." }
+    ]
+  },
+  {
+    "_id": { "$oid": "652000000000000000000004" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "name": "Lou L. Pai",
+    "role": "CEO — Enron Energy Services / Enron Xcelerator",
+    "tenure": { "start_date": "1990-01-01", "end_date": "2001-06-01", "departure_reason": "Resigned June 2001 — largest individual stock sale of any executive" },
+    "education": "MBA, University of Maryland",
+    "compensation": [
+      { "year": 2000, "base_salary_usd": 900000, "bonus_usd": 4200000, "stock_options_granted": 1000000, "stock_options_exercised": 5300000, "total_compensation_usd": 5100000 }
+    ],
+    "insider_trades": [
+      { "date": "2001-01-15", "type": "SELL", "shares": 1500000, "price_per_share": 72.00, "total_value_usd": 108000000, "days_before_collapse": 321, "sec_filing": "Form 4", "flag": "CRITICAL" },
+      { "date": "2001-05-18", "type": "SELL", "shares": 3800000, "price_per_share": 56.50, "total_value_usd": 214700000, "days_before_collapse": 198, "sec_filing": "Form 4", "flag": "CRITICAL — Largest single block sale by any executive. $214M in one transaction." }
+    ],
+    "total_insider_sales_usd": 270000000,
+    "criminal_outcome": "Not charged — insider trades were technically legal at the time. Settled with SEC for $31M.",
+    "red_flags": [
+      { "flag_type": "LARGEST_INSIDER_SALE", "date": "2001-05-18", "description": "Lou Pai sold $270M in stock — the single largest insider stock sale in Enron's history — months before collapse. Used proceeds to purchase ranch in Colorado." }
+    ]
+  },
+  {
+    "_id": { "$oid": "652000000000000000000005" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "name": "Rebecca P. Mark-Jusbasche",
+    "role": "Vice Chairman / CEO Azurix",
+    "tenure": { "start_date": "1987-01-01", "end_date": "2000-08-01", "departure_reason": "Resigned after Azurix water business failure — $2B acquisition destroyed" },
+    "compensation": [
+      { "year": 1999, "base_salary_usd": 850000, "bonus_usd": 1200000, "stock_options_granted": 500000, "stock_options_exercised": 2100000, "total_compensation_usd": 2050000 },
+      { "year": 2000, "base_salary_usd": 425000, "bonus_usd": 0, "stock_options_granted": 0, "stock_options_exercised": 0, "total_compensation_usd": 425000 }
+    ],
+    "insider_trades": [
+      { "date": "1999-07-19", "type": "SELL", "shares": 1000000, "price_per_share": 53.00, "total_value_usd": 53000000, "days_before_collapse": 867, "sec_filing": "Form 4" },
+      { "date": "2000-01-10", "type": "SELL", "shares": 1100000, "price_per_share": 67.80, "total_value_usd": 74580000, "days_before_collapse": 692, "sec_filing": "Form 4" }
+    ],
+    "total_insider_sales_usd": 82500000,
+    "criminal_outcome": "Not charged.",
+    "red_flags": [
+      { "flag_type": "EXECUTIVE_DEPARTURE_AFTER_FAILURE", "date": "2000-08-01", "description": "VP resigned after $2B Azurix acquisition destroyed. Losses concealed in subsidiary structure." }
+    ]
+  }
+]

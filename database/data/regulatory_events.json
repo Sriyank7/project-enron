@@ -1,0 +1,117 @@
+[
+  {
+    "_id": { "$oid": "653000000000000000000001" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "event_type": "AUDIT_CONCERN",
+    "regulator": "Arthur Andersen Internal",
+    "date": "1997-02-05",
+    "description": "Internal Andersen memo flagged concerns about Enron's aggressive revenue recognition practices in energy trading contracts. Memo recommended further review.",
+    "outcome": "dismissed",
+    "amount_fined_usd": 0,
+    "executives_named": [],
+    "whistleblower": { "existed": false, "outcome": null },
+    "severity": 4,
+    "resulted_in_restatement": false,
+    "notes": "Concern overridden by partner David Duncan. Andersen was earning $52M annually from Enron."
+  },
+  {
+    "_id": { "$oid": "653000000000000000000002" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "event_type": "SEC_INFORMAL_INQUIRY",
+    "regulator": "SEC",
+    "date": "1998-09-14",
+    "description": "SEC Division of Corporation Finance sent informal comment letter questioning Enron's revenue recognition methodology for long-term energy contracts and mark-to-market accounting practices.",
+    "outcome": "dismissed",
+    "amount_fined_usd": 0,
+    "executives_named": [],
+    "whistleblower": { "existed": false, "outcome": null },
+    "severity": 5,
+    "resulted_in_restatement": false,
+    "notes": "Enron responded with legal arguments defending mark-to-market. SEC accepted response without further action."
+  },
+  {
+    "_id": { "$oid": "653000000000000000000003" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "event_type": "FERC_INVESTIGATION",
+    "regulator": "FERC",
+    "date": "2000-03-20",
+    "description": "Federal Energy Regulatory Commission investigated Enron's role in California energy market manipulation. Enron traders documented exploiting grid rules to manufacture artificial power shortages.",
+    "outcome": "investigation",
+    "amount_fined_usd": 0,
+    "executives_named": [],
+    "whistleblower": { "existed": false, "outcome": null },
+    "severity": 7,
+    "resulted_in_restatement": false,
+    "notes": "Internal trader memos with strategies named 'Death Star', 'Fat Boy', and 'Get Shorty' later made public. Investigation stalled; Enron collapsed before conclusion."
+  },
+  {
+    "_id": { "$oid": "653000000000000000000004" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "event_type": "INTERNAL_WHISTLEBLOWER",
+    "regulator": "Internal / Board Audit Committee",
+    "date": "2001-08-15",
+    "description": "VP Sherron Watkins sent anonymous letter to CEO Ken Lay warning that Enron's accounting was fraudulent and the company could 'implode in a wave of accounting scandals.' Letter described SPE structures as 'crooked deals.'",
+    "outcome": "dismissed",
+    "amount_fined_usd": 0,
+    "executives_named": [{ "$oid": "652000000000000000000003" }],
+    "whistleblower": { "existed": true, "name": "Sherron Watkins", "title": "VP Corporate Development", "outcome": "Warning ignored by Ken Lay. Vinson & Elkins law firm hired to investigate — law firm reported back that there was no wrongdoing. Watkins later testified before Congress." },
+    "severity": 9,
+    "resulted_in_restatement": false,
+    "notes": "CRITICAL MISSED SIGNAL. Whistleblower warning sent directly to CEO 109 days before bankruptcy. Board failed to act."
+  },
+  {
+    "_id": { "$oid": "653000000000000000000005" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "event_type": "SEC_FORMAL_INVESTIGATION",
+    "regulator": "SEC",
+    "date": "2001-10-22",
+    "description": "SEC formally launched investigation into Enron Corporation following disclosure of $1.2B equity reduction in Q3 2001 earnings release. SEC demanded documents related to LJM partnerships and SPE structures.",
+    "outcome": "criminal_charges",
+    "amount_fined_usd": 0,
+    "executives_named": [
+      { "$oid": "652000000000000000000001" },
+      { "$oid": "652000000000000000000002" },
+      { "$oid": "652000000000000000000003" }
+    ],
+    "whistleblower": { "existed": true, "outcome": "Watkins letter provided to SEC investigators" },
+    "severity": 10,
+    "resulted_in_restatement": true,
+    "notes": "Triggered the final collapse. Dynegy merger deal collapsed November 28. Bankruptcy filed December 2, 2001."
+  },
+  {
+    "_id": { "$oid": "653000000000000000000006" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "event_type": "DOJ_CRIMINAL_INDICTMENT",
+    "regulator": "DOJ",
+    "date": "2002-01-09",
+    "description": "Department of Justice Enron Task Force launched criminal investigation. Arthur Andersen LLP indicted for obstruction of justice for shredding Enron audit documents. Andrew Fastow indicted on 78 counts.",
+    "outcome": "criminal_charges",
+    "amount_fined_usd": 500000,
+    "executives_named": [
+      { "$oid": "652000000000000000000003" }
+    ],
+    "whistleblower": { "existed": true, "outcome": "Congressional testimony by Sherron Watkins" },
+    "severity": 10,
+    "resulted_in_restatement": false,
+    "notes": "Arthur Andersen convicted and dissolved — 28,000 jobs lost at auditing firm. Fastow later became key witness."
+  },
+  {
+    "_id": { "$oid": "653000000000000000000007" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "event_type": "CONGRESSIONAL_INVESTIGATION",
+    "regulator": "US Congress — Senate Permanent Subcommittee on Investigations",
+    "date": "2002-02-12",
+    "description": "Senate Permanent Subcommittee on Investigations held public hearings on Enron collapse. Published landmark report documenting role of financial institutions, lawyers, and accountants in enabling fraud.",
+    "outcome": "regulatory_reform",
+    "amount_fined_usd": 0,
+    "executives_named": [
+      { "$oid": "652000000000000000000001" },
+      { "$oid": "652000000000000000000002" },
+      { "$oid": "652000000000000000000003" }
+    ],
+    "whistleblower": { "existed": true, "outcome": "Sherron Watkins testified publicly. Named TIME Person of the Year 2002." },
+    "severity": 10,
+    "resulted_in_restatement": false,
+    "notes": "Led directly to Sarbanes-Oxley Act (SOX) 2002 — the most significant US financial regulation in 70 years."
+  }
+]

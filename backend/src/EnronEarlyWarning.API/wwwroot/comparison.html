@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Enron — Collapse vs Recovery Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3a;
+  --text: #e8e8f0;
+  --muted: #6b6b8a;
+  --red: #ff3b3b;
+  --red-dim: rgba(255,59,59,0.12);
+  --green: #00d46a;
+  --green-dim: rgba(0,212,106,0.1);
+  --amber: #ffb830;
+  --amber-dim: rgba(255,184,48,0.12);
+  --blue: #4a9eff;
+  --blue-dim: rgba(74,158,255,0.1);
+  --font-display: 'Playfair Display', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Grid noise texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(255,59,59,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%, rgba(0,212,106,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrapper { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 40px 32px; }
+
+/* HEADER */
+header { margin-bottom: 56px; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+h1 span.collapse { color: var(--red); }
+h1 span.vs { color: var(--muted); font-weight: 400; font-style: italic; }
+h1 span.recovery { color: var(--green); }
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 640px;
+}
+
+/* SECTION LABELS */
+.section-label {
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 24px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* CORE THESIS STRIP */
+.thesis-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  padding: 20px 24px;
+  margin-bottom: 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+}
+.thesis-item { }
+.thesis-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.thesis-value { font-size: 13px; color: var(--text); }
+.thesis-value strong { color: var(--amber); }
+
+/* SCORE COMPARISON TABLE */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 200px 1fr 1fr 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-bottom: 48px;
+}
+.cg-header, .cg-cell {
+  background: var(--surface);
+  padding: 14px 16px;
+}
+.cg-header {
+  background: var(--surface2);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cg-header.col-enron { color: var(--red); }
+.cg-header.col-recovery { color: var(--green); }
+
+.cg-row-label {
+  background: var(--surface2);
+  padding: 14px 16px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+}
+
+.score-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.pill-critical { background: rgba(255,59,59,0.2); color: var(--red); }
+.pill-high { background: rgba(255,184,48,0.15); color: var(--amber); }
+.pill-medium { background: rgba(74,158,255,0.15); color: var(--blue); }
+.pill-low { background: rgba(0,212,106,0.15); color: var(--green); }
+
+.score-bar-wrap { margin-top: 8px; height: 3px; background: var(--border); border-radius: 2px; }
+.score-bar { height: 100%; border-radius: 2px; transition: width 1s ease; }
+.bar-red { background: var(--red); }
+.bar-green { background: var(--green); }
+.bar-amber { background: var(--amber); }
+.bar-blue { background: var(--blue); }
+
+.cg-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* TRAJECTORY CHART */
+.trajectory-section { margin-bottom: 48px; }
+.trajectory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.traj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 24px;
+}
+.traj-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.traj-title.collapse { color: var(--red); }
+.traj-title.recovery { color: var(--green); }
+.traj-subtitle { font-size: 11px; color: var(--muted); margin-bottom: 24px; }
+
+.traj-timeline { display: flex; flex-direction: column; gap: 12px; }
+.traj-row { display: grid; grid-template-columns: 80px 48px 1fr 60px; gap: 12px; align-items: center; }
+.traj-year { font-size: 11px; color: var(--muted); }
+.traj-score { font-size: 14px; font-weight: 600; text-align: center; }
+.traj-score.s-low { color: var(--green); }
+.traj-score.s-med { color: var(--blue); }
+.traj-score.s-high { color: var(--amber); }
+.traj-score.s-crit { color: var(--red); }
+.traj-bar-wrap { height: 6px; background: var(--border); border-radius: 3px; }
+.traj-bar-fill { height: 100%; border-radius: 3px; }
+.traj-level { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* KEY DIFFERENTIATORS */
+.diff-section { margin-bottom: 48px; }
+.diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+.diff-header {
+  padding: 16px 20px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.diff-header.enron { background: var(--red-dim); color: var(--red); border-bottom: 1px solid var(--border); }
+.diff-header.recovery { background: var(--green-dim); color: var(--green); border-bottom: 1px solid var(--border); }
+.diff-cell { padding: 16px 20px; background: var(--surface); }
+.diff-cell.enron-cell { border-right: 1px solid var(--border); }
+.diff-row { display: contents; }
+.diff-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.diff-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.diff-icon { font-size: 16px; flex-shrink: 0; width: 20px; }
+.diff-text { }
+.diff-text strong { display: block; font-size: 12px; color: var(--text); margin-bottom: 2px; }
+.diff-text span { font-size: 11px; color: var(--muted); }
+
+/* COMPANY CARDS */
+.company-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 48px; }
+.company-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--green);
+  padding: 20px;
+}
+.cc-ticker { font-size: 20px; font-weight: 600; color: var(--green); margin-bottom: 4px; }
+.cc-name { font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+.cc-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cc-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.cc-val { font-size: 13px; font-weight: 600; }
+.cc-distress { color: var(--red); }
+.cc-recovery { color: var(--green); }
+.cc-separator { height: 1px; background: var(--border); margin: 12px 0; }
+.cc-action { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.cc-action strong { color: var(--amber); display: block; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+
+/* EXECUTIVE BEHAVIOR COMPARISON */
+.exec-section { margin-bottom: 48px; }
+.exec-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.exec-card { background: var(--surface); border: 1px solid var(--border); padding: 24px; }
+.exec-card.enron { border-top: 2px solid var(--red); }
+.exec-card.recovery { border-top: 2px solid var(--green); }
+.exec-card-title { font-family: var(--font-display); font-size: 16px; margin-bottom: 16px; }
+.exec-row {
+  display: grid;
+  grid-template-columns: 120px 80px 1fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.exec-row:last-child { border-bottom: none; }
+.exec-name { font-size: 12px; color: var(--text); }
+.exec-amount { font-size: 13px; font-weight: 600; }
+.exec-amount.sold { color: var(--red); }
+.exec-amount.held { color: var(--green); }
+.exec-action { font-size: 11px; color: var(--muted); }
+
+/* INSIGHT CALLOUTS */
+.insight-strip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  padding: 24px;
+  margin-bottom: 48px;
+}
+.insight-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--blue);
+  margin-bottom: 16px;
+}
+.insight-body {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 800px;
+}
+.insight-body strong { color: var(--text); }
+
+/* FOOTER */
+footer {
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate { animation: fadeUp 0.6s ease both; }
+.d1 { animation-delay: 0.1s; }
+.d2 { animation-delay: 0.2s; }
+.d3 { animation-delay: 0.3s; }
+.d4 { animation-delay: 0.4s; }
+
+@media (max-width: 900px) {
+  .comparison-grid { grid-template-columns: 140px repeat(5, 1fr); font-size: 11px; }
+  .trajectory-grid, .diff-grid, .exec-split { grid-template-columns: 1fr; }
+  .company-cards { grid-template-columns: 1fr 1fr; }
+  .thesis-strip { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header class="animate d1">
+    <p class="eyebrow">Project Enron · Corporate Risk Intelligence Platform · Comparison Module</p>
+    <h1>
+      <span class="collapse">Collapse</span>
+      <span class="vs"> vs </span>
+      <span class="recovery">Recovery</span>
+    </h1>
+    <p class="subtitle">
+      The same warning signals appear in both failing and recovering companies.
+      The difference is not the data — it is what management does when they see it.
+    </p>
+  </header>
+
+  <!-- THESIS STRIP -->
+  <div class="thesis-strip animate d2">
+    <div class="thesis-item">
+      <div class="thesis-label">Core Thesis</div>
+      <div class="thesis-value">Our system detects distress in <strong>both directions</strong> — collapse and recovery. The signals are identical. The outcomes diverge based on executive response.</div>
+    </div>
+    <div class="thesis-item">
+      <div class="thesis-label">Enron — The Collapse</div>
+      <div class="thesis-value">Score rose from <strong style="color:var(--green)">12 → 99</strong> over 6 years. Executives sold <strong style="color:var(--red)">$452M</strong> in stock while denying problems. Collapsed 2001.</div>
+    </div>
+    <div class="thesis-item">
+      <div class="thesis-label">Recovery Companies</div>
+      <div class="thesis-value">All 4 entered distress. All 4 scored <strong style="color:var(--amber)">38–91</strong> at peak crisis. All 4 recovered. Score fell to <strong style="color:var(--green)">10–16</strong> within 3 years.</div>
+    </div>
+  </div>
+
+  <!-- SCORE COMPARISON TABLE -->
+  <div class="animate d2">
+    <p class="section-label">Peak Distress Score Comparison — All Companies</p>
+    <div class="comparison-grid">
+      <!-- Headers -->
+      <div class="cg-header">Metric</div>
+      <div class="cg-header col-enron">ENRON<br><span style="font-size:10px;color:var(--muted)">Collapsed</span></div>
+      <div class="cg-header col-recovery">AAPL<br><span style="font-size:10px;color:var(--muted)">Recovered</span></div>
+      <div class="cg-header col-recovery">MVL<br><span style="font-size:10px;color:var(--muted)">Recovered</span></div>
+      <div class="cg-header col-recovery">F<br><span style="font-size:10px;color:var(--muted)">Recovered</span></div>
+      <div class="cg-header col-recovery">NFLX<br><span style="font-size:10px;color:var(--muted)">Recovered</span></div>
+
+      <!-- Row: Peak Risk Score -->
+      <div class="cg-row-label">Peak Risk Score</div>
+      <div class="cg-cell">
+        <span class="score-pill pill-critical">99</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-red" style="width:99%"></div></div>
+        <div class="cg-note">Terminal — 2001</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-medium">42</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-blue" style="width:42%"></div></div>
+        <div class="cg-note">Peak — 1997</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-high">58</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-amber" style="width:58%"></div></div>
+        <div class="cg-note">Bankruptcy — 1996</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-high">53</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-amber" style="width:53%"></div></div>
+        <div class="cg-note">Peak loss — 2008</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-medium">38</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-blue" style="width:38%"></div></div>
+        <div class="cg-note">Qwikster — 2011</div>
+      </div>
+
+      <!-- Row: Recovery Score -->
+      <div class="cg-row-label">Final Score</div>
+      <div class="cg-cell">
+        <span class="score-pill pill-critical">99</span>
+        <div class="cg-note">Never recovered</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-low">10</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-green" style="width:10%"></div></div>
+        <div class="cg-note">2001 — Clear</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-low">11</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-green" style="width:11%"></div></div>
+        <div class="cg-note">2004 — Clear</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-low">16</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-green" style="width:16%"></div></div>
+        <div class="cg-note">2011 — Clear</div>
+      </div>
+      <div class="cg-cell">
+        <span class="score-pill pill-low">11</span>
+        <div class="score-bar-wrap"><div class="score-bar bar-green" style="width:11%"></div></div>
+        <div class="cg-note">2015 — Clear</div>
+      </div>
+
+      <!-- Row: Peak Z-Score -->
+      <div class="cg-row-label">Peak Distress Z-Score</div>
+      <div class="cg-cell"><span style="color:var(--red);font-weight:600">0.34</span><div class="cg-note">Terminal zone</div></div>
+      <div class="cg-cell"><span style="color:var(--amber);font-weight:600">1.42</span><div class="cg-note">Distress zone</div></div>
+      <div class="cg-cell"><span style="color:var(--red);font-weight:600">0.68</span><div class="cg-note">Deep distress</div></div>
+      <div class="cg-cell"><span style="color:var(--red);font-weight:600">0.91</span><div class="cg-note">Deep distress</div></div>
+      <div class="cg-cell"><span style="color:var(--amber);font-weight:600">1.68</span><div class="cg-note">Distress zone</div></div>
+
+      <!-- Row: Recovery Z-Score -->
+      <div class="cg-row-label">Recovery Z-Score</div>
+      <div class="cg-cell"><span style="color:var(--muted)">N/A</span></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">3.84</span><div class="cg-note">Safe zone</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">2.92</span><div class="cg-note">Safe zone</div></div>
+      <div class="cg-cell"><span style="color:var(--blue);font-weight:600">2.44</span><div class="cg-note">Grey zone</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">3.12</span><div class="cg-note">Safe zone</div></div>
+
+      <!-- Row: Executive Behavior Score -->
+      <div class="cg-row-label">Exec Behavior Score (Peak)</div>
+      <div class="cg-cell"><span style="color:var(--red);font-weight:600">94 / 100</span><div class="cg-note">Executives looting</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">18 / 100</span><div class="cg-note">CEO replacing team</div></div>
+      <div class="cg-cell"><span style="color:var(--blue);font-weight:600">34 / 100</span><div class="cg-note">Poor strategy, not fraud</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">22 / 100</span><div class="cg-note">CEO raised liquidity early</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">19 / 100</span><div class="cg-note">CEO admitted mistake</div></div>
+
+      <!-- Row: Insider Selling -->
+      <div class="cg-row-label">Insider Selling at Peak</div>
+      <div class="cg-cell"><span style="color:var(--red);font-weight:600">$452M</span><div class="cg-note">All executives selling</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">$0</span><div class="cg-note">Jobs not selling</div></div>
+      <div class="cg-cell"><span style="color:var(--amber);font-weight:600">$8M</span><div class="cg-note">Perelman — minor</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">$0</span><div class="cg-note">Mulally buying stock</div></div>
+      <div class="cg-cell"><span style="color:var(--green);font-weight:600">$0</span><div class="cg-note">Hastings holding</div></div>
+    </div>
+  </div>
+
+  <!-- TRAJECTORY CHARTS -->
+  <div class="trajectory-section animate d3">
+    <p class="section-label">Risk Score Trajectory — Collapse vs Recovery Arc</p>
+    <div class="trajectory-grid">
+
+      <!-- ENRON TRAJECTORY -->
+      <div class="traj-card">
+        <div class="traj-title collapse">Enron Corporation</div>
+        <div class="traj-subtitle">Score trajectory: steadily rising → terminal collapse</div>
+        <div class="traj-timeline">
+          <div class="traj-row">
+            <span class="traj-year">1996</span>
+            <span class="traj-score s-low">12</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:12%"></div></div>
+            <span class="traj-level" style="color:var(--green)">LOW</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">1997</span>
+            <span class="traj-score s-med">41</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-blue" style="width:41%"></div></div>
+            <span class="traj-level" style="color:var(--blue)">MEDIUM</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">1998</span>
+            <span class="traj-score s-med">51</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-blue" style="width:51%"></div></div>
+            <span class="traj-level" style="color:var(--blue)">MEDIUM</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">1999 ⚑</span>
+            <span class="traj-score s-high">68</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-amber" style="width:68%"></div></div>
+            <span class="traj-level" style="color:var(--amber)">HIGH</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2000</span>
+            <span class="traj-score s-crit">86</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-red" style="width:86%"></div></div>
+            <span class="traj-level" style="color:var(--red)">CRITICAL</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2001 ✕</span>
+            <span class="traj-score s-crit">99</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-red" style="width:99%"></div></div>
+            <span class="traj-level" style="color:var(--red)">BANKRUPT</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">
+          ⚑ System issued HIGH alert in 1999 — <strong style="color:var(--text)">2 years before collapse</strong>
+        </div>
+      </div>
+
+      <!-- APPLE TRAJECTORY -->
+      <div class="traj-card">
+        <div class="traj-title recovery">Apple Inc. (AAPL)</div>
+        <div class="traj-subtitle">Score trajectory: distress spike → rapid descent on new leadership</div>
+        <div class="traj-timeline">
+          <div class="traj-row">
+            <span class="traj-year">1995</span>
+            <span class="traj-score s-med">28</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-blue" style="width:28%"></div></div>
+            <span class="traj-level" style="color:var(--blue)">MEDIUM</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">1997 ⚑</span>
+            <span class="traj-score s-high">42</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-amber" style="width:42%"></div></div>
+            <span class="traj-level" style="color:var(--amber)">MEDIUM-HIGH</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">1998 ↓</span>
+            <span class="traj-score s-low">22</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:22%"></div></div>
+            <span class="traj-level" style="color:var(--green)">LOW</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">1999</span>
+            <span class="traj-score s-low">16</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:16%"></div></div>
+            <span class="traj-level" style="color:var(--green)">LOW</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2001 ✓</span>
+            <span class="traj-score s-low">10</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:10%"></div></div>
+            <span class="traj-level" style="color:var(--green)">CLEAR</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">
+          ↓ Score dropped 20 points in 12 months after Jobs returned — <strong style="color:var(--text)">fastest documented recovery</strong>
+        </div>
+      </div>
+
+      <!-- FORD TRAJECTORY -->
+      <div class="traj-card">
+        <div class="traj-title recovery">Ford Motor Company (F)</div>
+        <div class="traj-subtitle">Score trajectory: industry crisis → survival without bailout</div>
+        <div class="traj-timeline">
+          <div class="traj-row">
+            <span class="traj-year">2006</span>
+            <span class="traj-score s-med">44</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-blue" style="width:44%"></div></div>
+            <span class="traj-level" style="color:var(--blue)">MEDIUM</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2008 ⚑</span>
+            <span class="traj-score s-high">53</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-amber" style="width:53%"></div></div>
+            <span class="traj-level" style="color:var(--amber)">HIGH</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2009 ↓</span>
+            <span class="traj-score s-med">31</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-blue" style="width:31%"></div></div>
+            <span class="traj-level" style="color:var(--blue)">MEDIUM</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2011 ✓</span>
+            <span class="traj-score s-low">16</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:16%"></div></div>
+            <span class="traj-level" style="color:var(--green)">CLEAR</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">
+          Key: CEO raised $23.5B credit line <strong style="color:var(--text)">in 2006</strong> — 2 years before the crisis hit
+        </div>
+      </div>
+
+      <!-- NETFLIX TRAJECTORY -->
+      <div class="traj-card">
+        <div class="traj-title recovery">Netflix Inc. (NFLX)</div>
+        <div class="traj-subtitle">Score trajectory: execution crisis → fastest score descent of all 4</div>
+        <div class="traj-timeline">
+          <div class="traj-row">
+            <span class="traj-year">2010</span>
+            <span class="traj-score s-low">18</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:18%"></div></div>
+            <span class="traj-level" style="color:var(--green)">LOW</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2011 Q3 ⚑</span>
+            <span class="traj-score s-high">38</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-amber" style="width:38%"></div></div>
+            <span class="traj-level" style="color:var(--amber)">MEDIUM-HIGH</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2012 ↓</span>
+            <span class="traj-score s-low">20</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:20%"></div></div>
+            <span class="traj-level" style="color:var(--green)">LOW</span>
+          </div>
+          <div class="traj-row">
+            <span class="traj-year">2015 ✓</span>
+            <span class="traj-score s-low">11</span>
+            <div class="traj-bar-wrap"><div class="traj-bar-fill bar-green" style="width:11%"></div></div>
+            <span class="traj-level" style="color:var(--green)">CLEAR</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">
+          Score dropped 18 points in <strong style="color:var(--text)">one quarter</strong> — CEO admitted error publicly within 3 months
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EXECUTIVE BEHAVIOR COMPARISON -->
+  <div class="exec-section animate d3">
+    <p class="section-label">The Critical Differentiator — Executive Behavior at Peak Distress</p>
+    <div class="exec-split">
+      <div class="exec-card enron">
+        <div class="exec-card-title" style="color:var(--red)">Enron — Executives Selling</div>
+        <div class="exec-row">
+          <span class="exec-name">Lou Pai</span>
+          <span class="exec-amount sold">$270M SOLD</span>
+          <span class="exec-action">198 days before collapse. Resigned immediately.</span>
+        </div>
+        <div class="exec-row">
+          <span class="exec-name">Ken Lay</span>
+          <span class="exec-amount sold">$107M SOLD</span>
+          <span class="exec-action">Emailed staff to "buy more" while selling his own.</span>
+        </div>
+        <div class="exec-row">
+          <span class="exec-name">Jeff Skilling</span>
+          <span class="exec-amount sold">$75M SOLD</span>
+          <span class="exec-action">Resigned August 2001. "Personal reasons."</span>
+        </div>
+        <div class="exec-row">
+          <span class="exec-name">Andrew Fastow</span>
+          <span class="exec-amount sold">Concealed</span>
+          <span class="exec-action">Personally profited $30M from SPE vehicles he created.</span>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:var(--red-dim);font-size:11px;color:var(--red)">
+          Total executive selling: <strong>$452M</strong> while publicly denying all problems existed.
+        </div>
+      </div>
+
+      <div class="exec-card recovery">
+        <div class="exec-card-title" style="color:var(--green)">Recovery Companies — Executives Acting</div>
+        <div class="exec-row">
+          <span class="exec-name">Steve Jobs (AAPL)</span>
+          <span class="exec-amount held" style="font-size:11px">$0 SOLD</span>
+          <span class="exec-action">Returned, took $1 salary, rebuilt company from 4 products.</span>
+        </div>
+        <div class="exec-row">
+          <span class="exec-name">Alan Mulally (F)</span>
+          <span class="exec-amount held" style="font-size:11px">BUYING</span>
+          <span class="exec-action">Bought Ford stock on open market during crisis. $1 salary.</span>
+        </div>
+        <div class="exec-row">
+          <span class="exec-name">Reed Hastings (NFLX)</span>
+          <span class="exec-amount held" style="font-size:11px">$0 SOLD</span>
+          <span class="exec-action">Held all stock. Publicly admitted error within 3 months.</span>
+        </div>
+        <div class="exec-row">
+          <span class="exec-name">Peter Cuneo (MVL)</span>
+          <span class="exec-amount held" style="font-size:11px">$0 SOLD</span>
+          <span class="exec-action">Joined post-bankruptcy. Cut costs 24% in 18 months.</span>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:var(--green-dim);font-size:11px;color:var(--green)">
+          Total executive selling: <strong>$0</strong>. All four held or bought stock during their respective crises.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY DIFFERENTIATORS -->
+  <div class="diff-section animate d4">
+    <p class="section-label">Why One Collapsed and Four Recovered</p>
+    <div class="diff-grid">
+      <div class="diff-header enron">Enron — What Made Collapse Inevitable</div>
+      <div class="diff-header recovery">Recovery Companies — What Made Survival Possible</div>
+      <div class="diff-cell enron-cell">
+        <div class="diff-item">
+          <span class="diff-icon">📉</span>
+          <div class="diff-text"><strong>Executives denied all problems publicly</strong><span>Ken Lay emailed employees to buy stock while he was selling $107M of his own shares.</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">🏚️</span>
+          <div class="diff-text"><strong>Debt hidden in shell entities</strong><span>$11.8B in off-balance-sheet debt concealed across 3,000+ subsidiaries. Auditor complicit.</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">💸</span>
+          <div class="diff-text"><strong>Revenue manipulation confirmed</strong><span>M-Score confirmed earnings manipulation from 1999. Cash flow negative while net income "grew".</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">🔇</span>
+          <div class="diff-text"><strong>Whistleblower ignored</strong><span>Sherron Watkins warned Ken Lay directly in August 2001. Warning suppressed. No action taken.</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">⏱️</span>
+          <div class="diff-text"><strong>No proactive action taken</strong><span>Every quarter from 1997, scores rose. Not once did management address the deteriorating fundamentals.</span></div>
+        </div>
+      </div>
+      <div class="diff-cell">
+        <div class="diff-item">
+          <span class="diff-icon">📣</span>
+          <div class="diff-text"><strong>Leaders admitted problems publicly</strong><span>Reed Hastings admitted the Qwikster mistake within 3 months. Steve Jobs inherited a crisis and addressed it immediately.</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">🔪</span>
+          <div class="diff-text"><strong>Ruthless restructuring executed</strong><span>Apple cut 36 of 40 product lines. Ford sold Jaguar, Land Rover, Volvo, Mercury. No sacred cows.</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">💰</span>
+          <div class="diff-text"><strong>Liquidity secured proactively</strong><span>Ford raised $23.5B in 2006 — before the 2008 crisis. The only Detroit automaker that did not need a government bailout.</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">🎯</span>
+          <div class="diff-text"><strong>Business model pivoted, not hidden</strong><span>Marvel pivoted from publishing to IP licensing. Netflix pivoted from DVD to streaming to original content. Transparent strategy shifts.</span></div>
+        </div>
+        <div class="diff-item">
+          <span class="diff-icon">📈</span>
+          <div class="diff-text"><strong>Cash flow positive within 12 months</strong><span>All 4 companies showed positive operating cash flow within 4 quarters of peak distress. The leading indicator of genuine recovery.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHT CALLOUT -->
+  <div class="insight-strip animate d4">
+    <div class="insight-title">The System's Core Finding</div>
+    <div class="insight-body">
+      The financial distress scores for <strong>Ford in 2008</strong> and <strong>Enron in 1999</strong> were nearly identical — both in the high-risk range, both with distress-zone Z-Scores, both burning cash.
+      The difference was not visible in the financial data alone. It was visible in the <strong>executive behavior score</strong>.
+      Ford's CEO was buying stock. Enron's executives had sold $452M.
+      <br><br>
+      This is why the system monitors <strong>three dimensions simultaneously</strong>. Financial health alone does not distinguish a company fighting to survive from a company being looted by its own management.
+      <strong>The combination of all three signals — and their direction — is what determines the outcome.</strong>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>Project Enron · Corporate Collapse Early Warning System</span>
+    <span>MongoDB · C# .NET · Recovery Module v2.0</span>
+  </footer>
+
+</div>
+
+<script>
+// Animate score bars on load
+window.addEventListener('load', () => {
+  const bars = document.querySelectorAll('.score-bar, .traj-bar-fill');
+  bars.forEach(bar => {
+    const target = bar.style.width;
+    bar.style.width = '0';
+    requestAnimationFrame(() => {
+      setTimeout(() => { bar.style.width = target; }, 300);
+    });
+  });
+});
+</script>
+</body>
+</html>

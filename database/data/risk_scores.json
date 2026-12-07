@@ -1,0 +1,270 @@
+[
+  {
+    "_id": { "$oid": "654000000000000000000001" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1996, "quarter": 4, "label": "FY1996" },
+    "scores": {
+      "financial_health": {
+        "score": 18,
+        "weight": 0.40,
+        "weighted_score": 7.2,
+        "signals": [],
+        "altman_z": 3.21,
+        "beneish_m": -2.41,
+        "piotroski_f": 7
+      },
+      "executive_behavior": {
+        "score": 10,
+        "weight": 0.35,
+        "weighted_score": 3.5,
+        "signals": [],
+        "insider_sell_90d_usd": 0,
+        "compensation_vs_eps_divergence": false,
+        "key_departure": false
+      },
+      "regulatory_pressure": {
+        "score": 5,
+        "weight": 0.25,
+        "weighted_score": 1.25,
+        "signals": [],
+        "active_investigations": 0,
+        "events_this_year": 0
+      }
+    },
+    "composite_score": 12,
+    "risk_level": "LOW",
+    "triggered_alerts": [],
+    "recommendation": "No action required. Company appears financially healthy. Continue routine monitoring.",
+    "computed_at": "1997-01-15T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "654000000000000000000002" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1997, "quarter": 4, "label": "FY1997" },
+    "scores": {
+      "financial_health": {
+        "score": 54,
+        "weight": 0.40,
+        "weighted_score": 21.6,
+        "signals": ["Z-Score entered grey zone (2.39)", "Free cash flow negative for first time", "Debt increased 87% YoY", "Net income fell 82% despite 53% revenue growth"],
+        "altman_z": 2.39,
+        "beneish_m": -1.92,
+        "piotroski_f": 5
+      },
+      "executive_behavior": {
+        "score": 35,
+        "weight": 0.35,
+        "weighted_score": 12.25,
+        "signals": ["CEO stock option exercise rate increased 3x", "Compensation grew while free cash flow negative"],
+        "insider_sell_90d_usd": 11040000,
+        "compensation_vs_eps_divergence": true,
+        "key_departure": false
+      },
+      "regulatory_pressure": {
+        "score": 28,
+        "weight": 0.25,
+        "weighted_score": 7.0,
+        "signals": ["Auditor internal concern memo (Feb 1997)", "Revenue recognition questioned informally"],
+        "active_investigations": 0,
+        "events_this_year": 1
+      }
+    },
+    "composite_score": 41,
+    "risk_level": "MEDIUM",
+    "triggered_alerts": [
+      "CASH_FLOW_DIVERGENCE — Operating CF declining while revenue growing rapidly",
+      "DEBT_SURGE — Long-term debt up 87% in one year",
+      "Z_SCORE_GREY_ZONE — Altman Z-Score 2.39 entered grey zone"
+    ],
+    "recommendation": "Place on enhanced monitoring list. Request detailed cash flow breakdown from management. Review debt covenants.",
+    "computed_at": "1998-02-01T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "654000000000000000000003" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1998, "quarter": 4, "label": "FY1998" },
+    "scores": {
+      "financial_health": {
+        "score": 62,
+        "weight": 0.40,
+        "weighted_score": 24.8,
+        "signals": ["M-Score approaching manipulation threshold (-1.81)", "Off-balance-sheet debt first detected ($600M)", "Free cash flow negative $1.09B", "Z-Score further deteriorated (2.11)"],
+        "altman_z": 2.11,
+        "beneish_m": -1.81,
+        "piotroski_f": 5
+      },
+      "executive_behavior": {
+        "score": 48,
+        "weight": 0.35,
+        "weighted_score": 16.8,
+        "signals": ["Insider selling increased across 3 executives", "Option exercise rate accelerating", "Fastow appointed CFO — creator of future SPE structures"],
+        "insider_sell_90d_usd": 28000000,
+        "compensation_vs_eps_divergence": true,
+        "key_departure": false
+      },
+      "regulatory_pressure": {
+        "score": 38,
+        "weight": 0.25,
+        "weighted_score": 9.5,
+        "signals": ["SEC informal comment letter on revenue recognition (Sep 1998)", "FERC monitoring energy trading practices"],
+        "active_investigations": 1,
+        "events_this_year": 1
+      }
+    },
+    "composite_score": 51,
+    "risk_level": "MEDIUM",
+    "triggered_alerts": [
+      "BENEISH_APPROACHING_THRESHOLD — M-Score at -1.81, one point from manipulation signal",
+      "OFF_BALANCE_SHEET_DEBT_DETECTED — $600M in contingencies not on balance sheet",
+      "FREE_CASH_FLOW_NEGATIVE — Second consecutive year of negative FCF",
+      "SEC_COMMENT_LETTER — Revenue recognition practices questioned"
+    ],
+    "recommendation": "ESCALATE to HIGH monitoring. Request full disclosure of SPE and partnership structures. Commission independent financial analysis.",
+    "computed_at": "1999-02-01T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "654000000000000000000004" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1999, "quarter": 4, "label": "FY1999" },
+    "scores": {
+      "financial_health": {
+        "score": 84,
+        "weight": 0.40,
+        "weighted_score": 33.6,
+        "signals": ["Z-Score in DISTRESS zone (1.74)", "M-Score CONFIRMED manipulation (-1.65)", "Operating CF NEGATIVE while net income positive", "Off-balance-sheet debt surged 367% to $2.8B", "Subsidiary count reached 1,400 — anomalous proliferation"],
+        "altman_z": 1.74,
+        "beneish_m": -1.65,
+        "piotroski_f": 4
+      },
+      "executive_behavior": {
+        "score": 65,
+        "weight": 0.35,
+        "weighted_score": 22.75,
+        "signals": ["CFO Fastow created LJM entities — personal conflict of interest", "Insider selling accelerated across 4 executives", "CEO and CFO compensation grew 35% while cash flow negative"],
+        "insider_sell_90d_usd": 64000000,
+        "compensation_vs_eps_divergence": true,
+        "key_departure": false
+      },
+      "regulatory_pressure": {
+        "score": 45,
+        "weight": 0.25,
+        "weighted_score": 11.25,
+        "signals": ["FERC investigation launched into California market manipulation", "SPE structures flagged by one board member (subsequently overruled)"],
+        "active_investigations": 1,
+        "events_this_year": 1
+      }
+    },
+    "composite_score": 68,
+    "risk_level": "HIGH",
+    "triggered_alerts": [
+      "ALTMAN_DISTRESS_ZONE — Z-Score 1.74. Bankruptcy probability HIGH within 24 months.",
+      "BENEISH_MANIPULATION_CONFIRMED — M-Score -1.65 above -1.78 threshold. Earnings manipulation LIKELY.",
+      "OPERATING_CF_NEGATIVE — $452M negative operating cash flow with positive net income is impossible without artificial inflation.",
+      "SPE_PROLIFERATION — CFO Fastow personally managing LJM entities — direct regulatory conflict of interest.",
+      "INSIDER_SELL_THRESHOLD_BREACHED — $64M in executive sales in 90-day window"
+    ],
+    "recommendation": "CRITICAL ALERT: Place on immediate watchlist. Report to risk committee. Recommend independent audit of SPE structures. Consider regulatory referral.",
+    "computed_at": "2000-02-01T00:00:00Z",
+    "system_note": "THIS IS THE POINT OF NO RETURN. If this alert was acted upon, investors had 24+ months to exit before collapse."
+  },
+  {
+    "_id": { "$oid": "654000000000000000000005" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 2000, "quarter": 4, "label": "FY2000" },
+    "scores": {
+      "financial_health": {
+        "score": 92,
+        "weight": 0.40,
+        "weighted_score": 36.8,
+        "signals": ["Z-Score deep distress (1.19)", "M-Score extreme manipulation (-1.21)", "Hidden SPE debt $11.8B — if consolidated, equity is negative", "1.38% operating margin on $100B revenue — physically impossible for legitimate trading"],
+        "altman_z": 1.19,
+        "beneish_m": -1.21,
+        "piotroski_f": 3
+      },
+      "executive_behavior": {
+        "score": 88,
+        "weight": 0.35,
+        "weighted_score": 30.8,
+        "signals": ["$400M+ aggregate insider selling in 2000", "CEO Ken Lay sold $55M while urging employees to buy", "COO Skilling sold $35M", "Lou Pai exercised $162M in options", "All top 5 executives selling simultaneously"],
+        "insider_sell_90d_usd": 210000000,
+        "compensation_vs_eps_divergence": true,
+        "key_departure": false
+      },
+      "regulatory_pressure": {
+        "score": 72,
+        "weight": 0.25,
+        "weighted_score": 18.0,
+        "signals": ["FERC investigation ongoing", "California AG investigating market manipulation", "Multiple congressional queries about energy market practices"],
+        "active_investigations": 2,
+        "events_this_year": 2
+      }
+    },
+    "composite_score": 86,
+    "risk_level": "CRITICAL",
+    "triggered_alerts": [
+      "COMPOSITE_CRITICAL — All three scoring dimensions simultaneously in extreme range.",
+      "INSIDER_SELL_EXTREME — $210M in executive stock sales in 90-day window. All senior executives selling simultaneously.",
+      "OPERATING_MARGIN_IMPOSSIBLE — 1.38% margin on $100B energy trading revenue. Industry average 8-12%.",
+      "HIDDEN_DEBT_SYSTEMIC — $11.8B in off-balance-sheet debt equals 18% of reported total assets. If consolidated: equity negative.",
+      "PIOTROSKI_CRITICAL — F-Score of 3 indicates fundamental financial weakness across all 9 criteria.",
+      "MULTIPLE_REGULATORY_INVESTIGATIONS — FERC + California AG + Congressional inquiries running simultaneously."
+    ],
+    "recommendation": "IMMEDIATE ACTION REQUIRED. Refer to regulators. Issue investor alert. Exit positions. Probability of corporate collapse within 18 months: >85%.",
+    "computed_at": "2001-02-01T00:00:00Z",
+    "system_note": "Investors who acted on this alert had 10 months before stock became worthless. Stock was still at $83 at this point."
+  },
+  {
+    "_id": { "$oid": "654000000000000000000006" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 2001, "quarter": 3, "label": "Q3 2001" },
+    "scores": {
+      "financial_health": {
+        "score": 99,
+        "weight": 0.40,
+        "weighted_score": 39.6,
+        "signals": ["Z-Score 0.34 — terminal", "Net loss $618M", "Operating CF negative -$916M", "Credit downgraded to near-junk by all three agencies", "Stock down 89% from peak"],
+        "altman_z": 0.34,
+        "beneish_m": -0.72,
+        "piotroski_f": 1
+      },
+      "executive_behavior": {
+        "score": 98,
+        "weight": 0.35,
+        "weighted_score": 34.3,
+        "signals": ["CEO Skilling resigned August 14 2001 — 109 days before bankruptcy", "CFO Fastow fired October 24 2001", "Whistleblower memo from VP Watkins to CEO Lay — ignored", "Board meeting frequency dropped to once per month"],
+        "insider_sell_90d_usd": 0,
+        "compensation_vs_eps_divergence": true,
+        "key_departure": true,
+        "ceo_resigned": true,
+        "cfo_fired": true
+      },
+      "regulatory_pressure": {
+        "score": 100,
+        "weight": 0.25,
+        "weighted_score": 25.0,
+        "signals": ["SEC formal investigation launched October 22 2001", "DOJ criminal investigation initiated", "Dynegy merger collapse November 28 2001", "Congressional hearings scheduled"],
+        "active_investigations": 3,
+        "events_this_year": 4
+      }
+    },
+    "composite_score": 99,
+    "risk_level": "CRITICAL",
+    "triggered_alerts": [
+      "IMMINENT_COLLAPSE — All indicators at maximum. Bankruptcy imminent.",
+      "CEO_CFO_BOTH_DEPARTED — Both chief executive and chief financial officer departed within 90 days.",
+      "SEC_CRIMINAL_INVESTIGATION — Active SEC formal investigation. Criminal referral likely.",
+      "WHISTLEBLOWER_CONFIRMED — Internal VP sent memo to CEO warning of collapse — ignored.",
+      "CREDIT_JUNK_APPROACHING — All three agencies at near-junk. Triggers SPE debt acceleration covenants.",
+      "MERGER_COLLAPSED — Dynegy acquisition fell through — last rescue option gone."
+    ],
+    "recommendation": "COLLAPSE IMMINENT. All exit positions immediately. Preserve evidence. Cooperate with regulators.",
+    "computed_at": "2001-11-01T00:00:00Z",
+    "system_note": "Bankruptcy filed December 2, 2001. This was the last computed score before collapse."
+  }
+]

@@ -1,0 +1,534 @@
+[
+  {
+    "_id": { "$oid": "680000000000000000000101" },
+    "company_id": { "$oid": "660000000000000000000001" },
+    "ticker": "AAPL",
+    "company_name": "Apple Inc.",
+    "period": { "year": 1997, "quarter": 2, "label": "FY1997-Q2" },
+    "snapshot_type": "DISTRESS",
+    "scores": {
+      "financial_health": {
+        "score": 76,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 1.42 — distress zone",
+          "Negative FCF for 3 consecutive quarters",
+          "Net loss $708M on $1.63B revenue",
+          "Working capital negative"
+        ]
+      },
+      "executive_behavior": {
+        "score": 18,
+        "weight": 0.35,
+        "signals": [
+          "CEO replaced — turnaround signal",
+          "No significant insider selling detected",
+          "Board completely restructured — positive governance action"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 12,
+        "weight": 0.25,
+        "signals": [
+          "No active regulatory investigations",
+          "Patent dispute with Microsoft resolved"
+        ]
+      }
+    },
+    "composite_score": 42,
+    "risk_level": "MEDIUM",
+    "direction": "IMPROVING",
+    "triggered_alerts": [
+      { "alert": "Z_SCORE_DISTRESS", "severity": "HIGH" },
+      { "alert": "NEGATIVE_FCF", "severity": "HIGH" },
+      { "alert": "NET_LOSS_SEVERE", "severity": "HIGH" }
+    ],
+    "recommendation": "MONITOR — Financial distress is real but new leadership installed. No fraud indicators. Turnaround possible if operating cash flow improves within 2 quarters.",
+    "enron_comparison": "Enron scored 41 at same risk level in 1997 — but Enron's executive behavior score was 68 (executives selling). Apple's executive behavior score is 18 — no fraud, operational crisis only.",
+    "computed_at": "1997-06-30T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000102" },
+    "company_id": { "$oid": "660000000000000000000001" },
+    "ticker": "AAPL",
+    "company_name": "Apple Inc.",
+    "period": { "year": 1998, "quarter": 4, "label": "FY1998-Q4" },
+    "snapshot_type": "TURNAROUND",
+    "scores": {
+      "financial_health": {
+        "score": 38,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 2.61 — grey zone, improving rapidly",
+          "FCF turned positive — $282M surplus",
+          "Revenue growing 8.7% YoY",
+          "Operating costs cut 35%"
+        ]
+      },
+      "executive_behavior": {
+        "score": 12,
+        "weight": 0.35,
+        "signals": [
+          "Steve Jobs confirmed as permanent CEO",
+          "No insider selling activity",
+          "Executive team stabilised"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 8,
+        "weight": 0.25,
+        "signals": [
+          "No regulatory issues"
+        ]
+      }
+    },
+    "composite_score": 22,
+    "risk_level": "LOW",
+    "direction": "IMPROVING",
+    "triggered_alerts": [],
+    "recommendation": "WATCH — Risk reduced significantly. iMac launch validates turnaround thesis. Z-Score approaching safe zone. Recommend continued monitoring of FCF sustainability.",
+    "enron_comparison": "Enron scored 51 in 1998 and rising. Apple scored 22 in 1998 and falling. This divergence is the key differentiator — one company fixing itself, one hiding its problems.",
+    "computed_at": "1998-12-31T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000103" },
+    "company_id": { "$oid": "660000000000000000000001" },
+    "ticker": "AAPL",
+    "company_name": "Apple Inc.",
+    "period": { "year": 2001, "quarter": 4, "label": "FY2001-Q4" },
+    "snapshot_type": "RECOVERY",
+    "scores": {
+      "financial_health": {
+        "score": 14,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 3.84 — safe zone",
+          "Long-term debt reduced from $980M to $316M",
+          "Cash reserves $4.3B",
+          "iPod creates new revenue stream"
+        ]
+      },
+      "executive_behavior": {
+        "score": 9,
+        "weight": 0.35,
+        "signals": [
+          "No insider selling — executives holding and accumulating stock",
+          "CEO compensation aligned with performance"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 6,
+        "weight": 0.25,
+        "signals": [
+          "Clean regulatory record"
+        ]
+      }
+    },
+    "composite_score": 10,
+    "risk_level": "LOW",
+    "direction": "STABLE_LOW",
+    "triggered_alerts": [],
+    "recommendation": "CLEAR — Full recovery confirmed. Z-Score 3.84. Debt reduced. New product category launched. No fraud indicators ever detected. Apple is the model of a legitimate operational turnaround.",
+    "enron_comparison": "Enron scored 99 in 2001 and filed bankruptcy. Apple scored 10 in 2001 and launched the iPod. Same year — opposite outcomes. The difference was visible in the data from 1998.",
+    "computed_at": "2001-12-31T00:00:00Z"
+  },
+
+  {
+    "_id": { "$oid": "680000000000000000000201" },
+    "company_id": { "$oid": "660000000000000000000002" },
+    "ticker": "MVL",
+    "company_name": "Marvel Entertainment Group",
+    "period": { "year": 1996, "quarter": 4, "label": "FY1996-Q4" },
+    "snapshot_type": "DISTRESS",
+    "scores": {
+      "financial_health": {
+        "score": 91,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 0.68 — deep distress, bankruptcy filed",
+          "Negative equity — liabilities exceed assets",
+          "Long-term debt $1.2B vs revenue $745M",
+          "M-Score -1.44 — above manipulation threshold"
+        ]
+      },
+      "executive_behavior": {
+        "score": 34,
+        "weight": 0.35,
+        "signals": [
+          "Ron Perelman sold Marvel shares during distress",
+          "Board failed to act on comic book bubble collapse signals",
+          "No mass executive sell-off detected"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 28,
+        "weight": 0.25,
+        "signals": [
+          "Chapter 11 bankruptcy filing — legal process initiated",
+          "Creditor committee disputes — multiple legal proceedings"
+        ]
+      }
+    },
+    "composite_score": 58,
+    "risk_level": "HIGH",
+    "direction": "AT_BOTTOM",
+    "triggered_alerts": [
+      { "alert": "Z_SCORE_TERMINAL", "severity": "CRITICAL" },
+      { "alert": "NEGATIVE_EQUITY", "severity": "CRITICAL" },
+      { "alert": "M_SCORE_MANIPULATION", "severity": "HIGH" },
+      { "alert": "BANKRUPTCY_FILED", "severity": "CRITICAL" }
+    ],
+    "recommendation": "CRITICAL — Bankruptcy filed. Outcome depends entirely on court restructuring and creditor negotiations. If debt is successfully restructured, IP assets have significant recovery value.",
+    "enron_comparison": "Marvel scored 58 at bankruptcy — but this is a structural debt crisis, not fraud. Executive behavior score 34 vs Enron's 82. Marvel's problem was bad strategy, not deliberate deception.",
+    "computed_at": "1996-12-31T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000202" },
+    "company_id": { "$oid": "660000000000000000000002" },
+    "ticker": "MVL",
+    "company_name": "Marvel Entertainment Group",
+    "period": { "year": 1999, "quarter": 4, "label": "FY1999-Q4" },
+    "snapshot_type": "TURNAROUND",
+    "scores": {
+      "financial_health": {
+        "score": 44,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 1.74 — still distress but improving",
+          "FCF positive for first time since bankruptcy",
+          "Debt restructured from $1.2B to $414M",
+          "Licensing revenue growing"
+        ]
+      },
+      "executive_behavior": {
+        "score": 14,
+        "weight": 0.35,
+        "signals": [
+          "New CEO Peter Cuneo — proven turnaround track record",
+          "No insider selling",
+          "Alignment between management and creditor recovery goals"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 18,
+        "weight": 0.25,
+        "signals": [
+          "Emerged from Chapter 11 October 1998 — legal proceedings resolved",
+          "Ongoing creditor monitoring but no new litigation"
+        ]
+      }
+    },
+    "composite_score": 28,
+    "risk_level": "MEDIUM",
+    "direction": "IMPROVING",
+    "triggered_alerts": [],
+    "recommendation": "IMPROVING — Post-bankruptcy restructuring successful. Business model pivot to licensing is working. FCF positive. Risk declining. IP portfolio is the key value driver to monitor.",
+    "computed_at": "1999-12-31T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000203" },
+    "company_id": { "$oid": "660000000000000000000002" },
+    "ticker": "MVL",
+    "company_name": "Marvel Entertainment Group",
+    "period": { "year": 2004, "quarter": 4, "label": "FY2004-Q4" },
+    "snapshot_type": "RECOVERY",
+    "scores": {
+      "financial_health": {
+        "score": 16,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 2.92 — safe zone",
+          "Revenue tripled since bankruptcy",
+          "Retained earnings positive — debt from bankruptcy absorbed",
+          "Film pipeline generating strong cash flows"
+        ]
+      },
+      "executive_behavior": {
+        "score": 8,
+        "weight": 0.35,
+        "signals": [
+          "No insider selling — management holding stock",
+          "CEO compensation tied to licensing milestones"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 5,
+        "weight": 0.25,
+        "signals": [
+          "Clean regulatory record post-bankruptcy"
+        ]
+      }
+    },
+    "composite_score": 11,
+    "risk_level": "LOW",
+    "direction": "STABLE_LOW",
+    "triggered_alerts": [],
+    "recommendation": "CLEAR — Full recovery from bankruptcy confirmed. Z-Score safe. Revenue diversified into film. IP value proven. Disney acquisition in 2009 at $4B validates entire recovery thesis.",
+    "computed_at": "2004-12-31T00:00:00Z"
+  },
+
+  {
+    "_id": { "$oid": "680000000000000000000301" },
+    "company_id": { "$oid": "660000000000000000000003" },
+    "ticker": "F",
+    "company_name": "Ford Motor Company",
+    "period": { "year": 2008, "quarter": 4, "label": "FY2008-Q4" },
+    "snapshot_type": "DISTRESS",
+    "scores": {
+      "financial_health": {
+        "score": 88,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 0.91 — deep distress",
+          "Net loss $14.7B — largest in company history",
+          "Negative equity — technically insolvent",
+          "FCF -$9.8B — unsustainable cash burn"
+        ]
+      },
+      "executive_behavior": {
+        "score": 22,
+        "weight": 0.35,
+        "signals": [
+          "CEO Alan Mulally raised $23.5B credit line in 2006 — proactive risk management",
+          "No insider selling — CEO holding stock",
+          "CEO salary cut to $1 symbolically — aligned with employees"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 16,
+        "weight": 0.25,
+        "signals": [
+          "Congress hearings on auto industry — sector-wide pressure",
+          "No company-specific regulatory investigation"
+        ]
+      }
+    },
+    "composite_score": 53,
+    "risk_level": "HIGH",
+    "direction": "AT_BOTTOM",
+    "triggered_alerts": [
+      { "alert": "Z_SCORE_DISTRESS", "severity": "CRITICAL" },
+      { "alert": "NET_LOSS_EXTREME", "severity": "CRITICAL" },
+      { "alert": "NEGATIVE_EQUITY", "severity": "CRITICAL" }
+    ],
+    "recommendation": "HIGH RISK — but NOT fraud. Industry crisis, not management deception. Executive behavior score 22 — CEO proactively raised liquidity before crisis. Critical differentiator from Enron. Watch Q1 2009 operating cash flow.",
+    "enron_comparison": "Ford scored 53 at peak distress — same financial score range as Enron in 1998. But Ford's executive behavior score was 22 (CEO protecting the company). Enron's was 82 (executives looting it). Same financial numbers, completely different story.",
+    "computed_at": "2008-12-31T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000302" },
+    "company_id": { "$oid": "660000000000000000000003" },
+    "ticker": "F",
+    "company_name": "Ford Motor Company",
+    "period": { "year": 2009, "quarter": 4, "label": "FY2009-Q4" },
+    "snapshot_type": "TURNAROUND",
+    "scores": {
+      "financial_health": {
+        "score": 52,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 1.38 — still distress but improving fast",
+          "Net income $2.7B — first profit since 2005",
+          "Operating CF turned positive",
+          "JLR sold — non-core asset divestiture"
+        ]
+      },
+      "executive_behavior": {
+        "score": 14,
+        "weight": 0.35,
+        "signals": [
+          "CEO buying Ford stock on open market",
+          "No executive departures",
+          "One Ford strategy executing on plan"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 11,
+        "weight": 0.25,
+        "signals": [
+          "No bailout conditions — no government oversight unlike GM/Chrysler",
+          "Congressional scrutiny reduced"
+        ]
+      }
+    },
+    "composite_score": 31,
+    "risk_level": "MEDIUM",
+    "direction": "IMPROVING",
+    "triggered_alerts": [],
+    "recommendation": "IMPROVING — Turnaround confirmed. Only Detroit automaker to return to profit without government bailout. Z-Score still distress but trajectory strongly positive. Recommend reducing watch frequency.",
+    "computed_at": "2009-12-31T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000303" },
+    "company_id": { "$oid": "660000000000000000000003" },
+    "ticker": "F",
+    "company_name": "Ford Motor Company",
+    "period": { "year": 2011, "quarter": 4, "label": "FY2011-Q4" },
+    "snapshot_type": "RECOVERY",
+    "scores": {
+      "financial_health": {
+        "score": 28,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 2.44 — grey zone, approaching safe",
+          "Equity restored $15.5B",
+          "FCF positive $2.5B",
+          "Investment grade credit rating restored"
+        ]
+      },
+      "executive_behavior": {
+        "score": 8,
+        "weight": 0.35,
+        "signals": [
+          "Executives holding and accumulating stock",
+          "CEO compensation tied to turnaround milestones achieved"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 6,
+        "weight": 0.25,
+        "signals": [
+          "Clean regulatory record",
+          "No ongoing investigations"
+        ]
+      }
+    },
+    "composite_score": 16,
+    "risk_level": "LOW",
+    "direction": "STABLE_LOW",
+    "triggered_alerts": [],
+    "recommendation": "CLEAR — Recovery confirmed. No government bailout. Strategy executed as planned. Investment grade credit restored. Stock 920% above crisis low. Case study complete.",
+    "computed_at": "2011-12-31T00:00:00Z"
+  },
+
+  {
+    "_id": { "$oid": "680000000000000000000401" },
+    "company_id": { "$oid": "660000000000000000000004" },
+    "ticker": "NFLX",
+    "company_name": "Netflix Inc.",
+    "period": { "year": 2011, "quarter": 3, "label": "FY2011-Q3" },
+    "snapshot_type": "DISTRESS",
+    "scores": {
+      "financial_health": {
+        "score": 62,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 1.68 — distress zone",
+          "Operating CF -$422M",
+          "Subscriber base collapsing — 800K lost in one quarter",
+          "Stock fell 75% in 4 months"
+        ]
+      },
+      "executive_behavior": {
+        "score": 19,
+        "weight": 0.35,
+        "signals": [
+          "CEO publicly admitted mistake — rare governance positive",
+          "No insider selling during crisis",
+          "CEO did not sell stock during 75% decline"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 11,
+        "weight": 0.25,
+        "signals": [
+          "No regulatory investigation",
+          "Consumer complaints about pricing — reputational not legal risk"
+        ]
+      }
+    },
+    "composite_score": 38,
+    "risk_level": "MEDIUM",
+    "direction": "AT_BOTTOM",
+    "triggered_alerts": [
+      { "alert": "SUBSCRIBER_COLLAPSE", "severity": "CRITICAL" },
+      { "alert": "NEGATIVE_OPERATING_CF", "severity": "HIGH" },
+      { "alert": "Z_SCORE_DISTRESS", "severity": "HIGH" }
+    ],
+    "recommendation": "MEDIUM-HIGH RISK — Strategy execution failure, not fraud. CEO acknowledged error publicly within weeks. No insider selling. Core streaming business still intact. Watch Q1 2012 subscriber numbers as the critical leading indicator.",
+    "enron_comparison": "Netflix scored 38 at peak distress with executive behavior score 19. Enron scored 86 in 2000 with executive behavior 94. Netflix's CEO admitted the mistake. Enron's executives denied everything while selling $400M of stock.",
+    "computed_at": "2011-09-30T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000402" },
+    "company_id": { "$oid": "660000000000000000000004" },
+    "ticker": "NFLX",
+    "company_name": "Netflix Inc.",
+    "period": { "year": 2012, "quarter": 4, "label": "FY2012-Q4" },
+    "snapshot_type": "TURNAROUND",
+    "scores": {
+      "financial_health": {
+        "score": 34,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 2.18 — out of distress, grey zone",
+          "Subscribers recovered above pre-crisis level",
+          "International expansion diversifying revenue",
+          "Original content investment beginning"
+        ]
+      },
+      "executive_behavior": {
+        "score": 11,
+        "weight": 0.35,
+        "signals": [
+          "CEO maintaining stock position — no selling",
+          "Qwikster cancelled within 3 months — decisive course correction"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 7,
+        "weight": 0.25,
+        "signals": [
+          "No regulatory issues"
+        ]
+      }
+    },
+    "composite_score": 20,
+    "risk_level": "LOW",
+    "direction": "IMPROVING",
+    "triggered_alerts": [],
+    "recommendation": "RECOVERING — Subscriber growth resumed. Z-Score improving. CEO demonstrated ability to course-correct quickly. Recommend removing from watchlist pending 2 further quarters of subscriber growth.",
+    "computed_at": "2012-12-31T00:00:00Z"
+  },
+  {
+    "_id": { "$oid": "680000000000000000000403" },
+    "company_id": { "$oid": "660000000000000000000004" },
+    "ticker": "NFLX",
+    "company_name": "Netflix Inc.",
+    "period": { "year": 2015, "quarter": 4, "label": "FY2015-Q4" },
+    "snapshot_type": "RECOVERY",
+    "scores": {
+      "financial_health": {
+        "score": 18,
+        "weight": 0.40,
+        "signals": [
+          "Z-Score 3.12 — safe zone",
+          "Revenue doubled since crisis",
+          "75M subscribers globally",
+          "Original content Emmy-winning — IP value established"
+        ]
+      },
+      "executive_behavior": {
+        "score": 7,
+        "weight": 0.35,
+        "signals": [
+          "Executives holding and accumulating",
+          "No governance concerns"
+        ]
+      },
+      "regulatory_pressure": {
+        "score": 5,
+        "weight": 0.25,
+        "signals": [
+          "Clean regulatory record globally"
+        ]
+      }
+    },
+    "composite_score": 11,
+    "risk_level": "LOW",
+    "direction": "STABLE_LOW",
+    "triggered_alerts": [],
+    "recommendation": "CLEAR — Full recovery confirmed. Revenue $6.78B vs $3.2B at crisis. 75M subscribers. Stock 1,000%+ above trough. Original content strategy validated. Remove from monitoring.",
+    "computed_at": "2015-12-31T00:00:00Z"
+  }
+]

@@ -1,0 +1,474 @@
+[
+  {
+    "_id": { "$oid": "651000000000000000000001" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1996, "quarter": 4, "label": "FY1996" },
+    "income_statement": {
+      "revenue_usd": 13289000000,
+      "operating_expenses_usd": 12380000000,
+      "ebitda_usd": 1560000000,
+      "ebit_usd": 909000000,
+      "net_income_usd": 584000000,
+      "earnings_per_share": 0.88
+    },
+    "balance_sheet": {
+      "total_assets_usd": 16137000000,
+      "total_liabilities_usd": 11484000000,
+      "equity_usd": 4653000000,
+      "current_assets_usd": 5765000000,
+      "current_liabilities_usd": 4045000000,
+      "long_term_debt_usd": 3349000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 2004000000,
+      "working_capital_usd": 1720000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 742000000,
+      "investing_cf_usd": -1326000000,
+      "financing_cf_usd": 584000000,
+      "free_cash_flow_usd": 416000000,
+      "capex_usd": 326000000
+    },
+    "market_data": {
+      "market_cap_usd": 7600000000,
+      "stock_price_close": 22.50,
+      "shares_outstanding": 338000000
+    },
+    "computed_scores": {
+      "altman_z_score": 3.21,
+      "altman_zone": "SAFE",
+      "beneish_m_score": -2.41,
+      "beneish_manipulating": false,
+      "piotroski_f_score": 7,
+      "revenue_cf_ratio": 0.056,
+      "revenue_cf_divergence_pct": 0
+    },
+    "red_flags": [],
+    "data_source": "SEC 10-K Annual Filing 1996",
+    "filed_date": "1997-03-31",
+    "restated": false,
+    "notes": "Baseline year — company appears financially healthy. Z-Score comfortably in safe zone."
+  },
+  {
+    "_id": { "$oid": "651000000000000000000002" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1997, "quarter": 2, "label": "Q2 1997" },
+    "income_statement": {
+      "revenue_usd": 10150000000,
+      "operating_expenses_usd": 9690000000,
+      "ebitda_usd": 1020000000,
+      "ebit_usd": 460000000,
+      "net_income_usd": 290000000,
+      "earnings_per_share": 0.43
+    },
+    "balance_sheet": {
+      "total_assets_usd": 18700000000,
+      "total_liabilities_usd": 14100000000,
+      "equity_usd": 4600000000,
+      "current_assets_usd": 6400000000,
+      "current_liabilities_usd": 5200000000,
+      "long_term_debt_usd": 4100000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 2200000000,
+      "working_capital_usd": 1200000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 310000000,
+      "investing_cf_usd": -1800000000,
+      "financing_cf_usd": 1490000000,
+      "free_cash_flow_usd": -90000000,
+      "capex_usd": 400000000
+    },
+    "market_data": {
+      "market_cap_usd": 11200000000,
+      "stock_price_close": 33.00,
+      "shares_outstanding": 339000000
+    },
+    "computed_scores": {
+      "altman_z_score": 2.61,
+      "altman_zone": "GREY",
+      "beneish_m_score": -2.05,
+      "beneish_manipulating": false,
+      "piotroski_f_score": 6,
+      "revenue_cf_ratio": 0.031,
+      "revenue_cf_divergence_pct": 45
+    },
+    "red_flags": [
+      {
+        "flag_type": "CASH_FLOW_DIVERGENCE",
+        "severity": "MEDIUM",
+        "description": "Operating cash flow growing significantly slower than reported revenue. Revenue up 12% YoY; operating CF down 58%."
+      }
+    ],
+    "data_source": "SEC 10-Q Q2 1997",
+    "filed_date": "1997-08-14",
+    "restated": false,
+    "notes": "First signs of cash flow vs revenue divergence. Z-Score enters grey zone."
+  },
+  {
+    "_id": { "$oid": "651000000000000000000003" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1997, "quarter": 4, "label": "FY1997" },
+    "income_statement": {
+      "revenue_usd": 20273000000,
+      "operating_expenses_usd": 19524000000,
+      "ebitda_usd": 1350000000,
+      "ebit_usd": 749000000,
+      "net_income_usd": 105000000,
+      "earnings_per_share": 0.15
+    },
+    "balance_sheet": {
+      "total_assets_usd": 23422000000,
+      "total_liabilities_usd": 18160000000,
+      "equity_usd": 5262000000,
+      "current_assets_usd": 8078000000,
+      "current_liabilities_usd": 7267000000,
+      "long_term_debt_usd": 6254000000,
+      "off_balance_sheet_debt_usd": 0,
+      "retained_earnings_usd": 2430000000,
+      "working_capital_usd": 811000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 276000000,
+      "investing_cf_usd": -2384000000,
+      "financing_cf_usd": 2108000000,
+      "free_cash_flow_usd": -524000000,
+      "capex_usd": 800000000
+    },
+    "market_data": {
+      "market_cap_usd": 14900000000,
+      "stock_price_close": 43.80,
+      "shares_outstanding": 340000000
+    },
+    "computed_scores": {
+      "altman_z_score": 2.39,
+      "altman_zone": "GREY",
+      "beneish_m_score": -1.92,
+      "beneish_manipulating": false,
+      "piotroski_f_score": 5,
+      "revenue_cf_ratio": 0.014,
+      "revenue_cf_divergence_pct": 88
+    },
+    "red_flags": [
+      {
+        "flag_type": "CASH_FLOW_DIVERGENCE",
+        "severity": "HIGH",
+        "description": "Operating CF $276M vs reported net income $105M — extremely thin margin on $20B revenue. Free cash flow negative."
+      },
+      {
+        "flag_type": "DEBT_INCREASE",
+        "severity": "MEDIUM",
+        "description": "Long-term debt increased 87% YoY from $3.3B to $6.3B while revenue grew 53%."
+      },
+      {
+        "flag_type": "EARNINGS_QUALITY",
+        "severity": "MEDIUM",
+        "description": "Net income fell 82% from $584M to $105M despite 53% revenue growth — significant one-time charges likely masking operational weakness."
+      }
+    ],
+    "data_source": "SEC 10-K Annual Filing 1997",
+    "filed_date": "1998-03-31",
+    "restated": true,
+    "restatement_note": "Later restated in November 2001 — net income overstated by ~$96M",
+    "notes": "SYSTEM FLAG: Composite score crosses HIGH threshold. Z-Score deep in grey zone. Free cash flow negative for first time."
+  },
+  {
+    "_id": { "$oid": "651000000000000000000004" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1998, "quarter": 4, "label": "FY1998" },
+    "income_statement": {
+      "revenue_usd": 31260000000,
+      "operating_expenses_usd": 30374000000,
+      "ebitda_usd": 1750000000,
+      "ebit_usd": 886000000,
+      "net_income_usd": 703000000,
+      "earnings_per_share": 1.01
+    },
+    "balance_sheet": {
+      "total_assets_usd": 29350000000,
+      "total_liabilities_usd": 23430000000,
+      "equity_usd": 5920000000,
+      "current_assets_usd": 10840000000,
+      "current_liabilities_usd": 9820000000,
+      "long_term_debt_usd": 7357000000,
+      "off_balance_sheet_debt_usd": 600000000,
+      "retained_earnings_usd": 2820000000,
+      "working_capital_usd": 1020000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 1873000000,
+      "investing_cf_usd": -3965000000,
+      "financing_cf_usd": 2092000000,
+      "free_cash_flow_usd": -1092000000,
+      "capex_usd": 2965000000
+    },
+    "market_data": {
+      "market_cap_usd": 22800000000,
+      "stock_price_close": 67.00,
+      "shares_outstanding": 340000000
+    },
+    "computed_scores": {
+      "altman_z_score": 2.11,
+      "altman_zone": "GREY",
+      "beneish_m_score": -1.81,
+      "beneish_manipulating": false,
+      "piotroski_f_score": 5,
+      "revenue_cf_ratio": 0.06,
+      "revenue_cf_divergence_pct": 112
+    },
+    "red_flags": [
+      {
+        "flag_type": "OFF_BALANCE_SHEET_DEBT",
+        "severity": "HIGH",
+        "description": "First detection of off-balance-sheet obligations — $600M in SPE-related contingencies not fully disclosed."
+      },
+      {
+        "flag_type": "BENEISH_THRESHOLD",
+        "severity": "HIGH",
+        "description": "M-Score at -1.81 — approaching the -1.78 manipulation threshold. DSRI and AQI ratios deteriorating."
+      },
+      {
+        "flag_type": "FREE_CASH_FLOW_NEGATIVE",
+        "severity": "HIGH",
+        "description": "Free cash flow negative $1.09B. Company consuming more cash than it generates for second consecutive year."
+      }
+    ],
+    "data_source": "SEC 10-K Annual Filing 1998",
+    "filed_date": "1999-03-31",
+    "restated": true,
+    "restatement_note": "Restated November 2001 — earnings overstated by ~$133M",
+    "notes": "M-Score approaching manipulation threshold. SPE debt beginning to appear."
+  },
+  {
+    "_id": { "$oid": "651000000000000000000005" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 1999, "quarter": 4, "label": "FY1999" },
+    "income_statement": {
+      "revenue_usd": 40112000000,
+      "operating_expenses_usd": 39309000000,
+      "ebitda_usd": 1995000000,
+      "ebit_usd": 803000000,
+      "net_income_usd": 893000000,
+      "earnings_per_share": 1.18
+    },
+    "balance_sheet": {
+      "total_assets_usd": 33381000000,
+      "total_liabilities_usd": 27431000000,
+      "equity_usd": 9570000000,
+      "current_assets_usd": 14728000000,
+      "current_liabilities_usd": 13654000000,
+      "long_term_debt_usd": 8152000000,
+      "off_balance_sheet_debt_usd": 2800000000,
+      "retained_earnings_usd": 3445000000,
+      "working_capital_usd": 1074000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -452000000,
+      "investing_cf_usd": -3507000000,
+      "financing_cf_usd": 3959000000,
+      "free_cash_flow_usd": -3959000000,
+      "capex_usd": 3055000000
+    },
+    "market_data": {
+      "market_cap_usd": 32500000000,
+      "stock_price_close": 56.00,
+      "shares_outstanding": 580000000
+    },
+    "computed_scores": {
+      "altman_z_score": 1.74,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -1.65,
+      "beneish_manipulating": true,
+      "piotroski_f_score": 4,
+      "revenue_cf_ratio": -0.011,
+      "revenue_cf_divergence_pct": 205
+    },
+    "red_flags": [
+      {
+        "flag_type": "ALTMAN_DISTRESS_ZONE",
+        "severity": "CRITICAL",
+        "description": "Z-Score 1.74 — entered distress zone below 1.81. Bankruptcy probability HIGH within 24 months per Altman model."
+      },
+      {
+        "flag_type": "BENEISH_MANIPULATION_CONFIRMED",
+        "severity": "CRITICAL",
+        "description": "M-Score -1.65 — above -1.78 threshold. Earnings manipulation LIKELY. SGI and TATA ratios both in danger zone."
+      },
+      {
+        "flag_type": "OPERATING_CF_NEGATIVE",
+        "severity": "CRITICAL",
+        "description": "Operating cash flow turned NEGATIVE at -$452M despite reporting $893M net income. Impossible gap — strong evidence of non-cash earnings inflation."
+      },
+      {
+        "flag_type": "OFF_BALANCE_SHEET_SURGE",
+        "severity": "CRITICAL",
+        "description": "Off-balance-sheet debt grew from $600M to $2.8B in one year — 367% increase. LJM entities created by CFO Fastow this year."
+      },
+      {
+        "flag_type": "SUBSIDIARY_PROLIFERATION",
+        "severity": "HIGH",
+        "description": "Subsidiary count reached 1,400 — up from 490 in 1996. Rate of entity creation is anomalous."
+      }
+    ],
+    "data_source": "SEC 10-K Annual Filing 1999",
+    "filed_date": "2000-03-31",
+    "restated": true,
+    "restatement_note": "Restated November 2001 — earnings overstated by ~$248M; off-balance-sheet debt understated by ~$1.2B",
+    "notes": "CRITICAL THRESHOLD BREACHED. Z-Score in distress zone. Operating CF negative while net income positive — clearest fraud signal in dataset."
+  },
+  {
+    "_id": { "$oid": "651000000000000000000006" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 2000, "quarter": 4, "label": "FY2000" },
+    "income_statement": {
+      "revenue_usd": 100789000000,
+      "operating_expenses_usd": 99395000000,
+      "ebitda_usd": 2185000000,
+      "ebit_usd": 1394000000,
+      "net_income_usd": 979000000,
+      "earnings_per_share": 1.22
+    },
+    "balance_sheet": {
+      "total_assets_usd": 65503000000,
+      "total_liabilities_usd": 55578000000,
+      "equity_usd": 11470000000,
+      "current_assets_usd": 30372000000,
+      "current_liabilities_usd": 28406000000,
+      "long_term_debt_usd": 10229000000,
+      "off_balance_sheet_debt_usd": 11800000000,
+      "retained_earnings_usd": 3734000000,
+      "working_capital_usd": 1966000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": 4779000000,
+      "investing_cf_usd": -4264000000,
+      "financing_cf_usd": -515000000,
+      "free_cash_flow_usd": -3450000000,
+      "capex_usd": 8229000000
+    },
+    "market_data": {
+      "market_cap_usd": 53800000000,
+      "stock_price_close": 83.13,
+      "shares_outstanding": 647000000
+    },
+    "computed_scores": {
+      "altman_z_score": 1.19,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -1.21,
+      "beneish_manipulating": true,
+      "piotroski_f_score": 3,
+      "revenue_cf_ratio": 0.047,
+      "revenue_cf_divergence_pct": 340
+    },
+    "red_flags": [
+      {
+        "flag_type": "ALTMAN_DEEP_DISTRESS",
+        "severity": "CRITICAL",
+        "description": "Z-Score 1.19 — deep distress zone. Revenue tripled but financial structure severely deteriorated."
+      },
+      {
+        "flag_type": "BENEISH_EXTREME_MANIPULATION",
+        "severity": "CRITICAL",
+        "description": "M-Score -1.21 — extreme earnings manipulation signal. Revenue recognition via mark-to-market inflating top line without cash basis."
+      },
+      {
+        "flag_type": "OFF_BALANCE_SHEET_CRITICAL",
+        "severity": "CRITICAL",
+        "description": "Hidden SPE debt reached $11.8B — 18% of total reported assets. If consolidated, equity would be negative."
+      },
+      {
+        "flag_type": "REVENUE_QUALITY",
+        "severity": "CRITICAL",
+        "description": "Revenue $100.8B but EBIT only $1.4B — 1.38% operating margin on supposed world-class trading business. Peer average: 8-12%."
+      },
+      {
+        "flag_type": "INSIDER_SELLING_PEAK",
+        "severity": "CRITICAL",
+        "description": "Executive insider selling reached highest recorded level. $400M+ in aggregate executive stock sales in 2000."
+      }
+    ],
+    "data_source": "SEC 10-K Annual Filing 2000",
+    "filed_date": "2001-04-02",
+    "restated": true,
+    "restatement_note": "Restated November 2001 — earnings overstated by $591M; $11.8B in SPE debt not consolidated",
+    "notes": "Peak of fraud. Stock at $83 while every financial signal screams CRITICAL. Named Fortune's Most Innovative Company for 6th year."
+  },
+  {
+    "_id": { "$oid": "651000000000000000000007" },
+    "company_id": { "$oid": "650000000000000000000001" },
+    "company_name": "Enron Corporation",
+    "period": { "year": 2001, "quarter": 3, "label": "Q3 2001" },
+    "income_statement": {
+      "revenue_usd": 55000000000,
+      "operating_expenses_usd": 56200000000,
+      "ebitda_usd": 420000000,
+      "ebit_usd": -1200000000,
+      "net_income_usd": -618000000,
+      "earnings_per_share": -0.84
+    },
+    "balance_sheet": {
+      "total_assets_usd": 61948000000,
+      "total_liabilities_usd": 55561000000,
+      "equity_usd": 6387000000,
+      "current_assets_usd": 28364000000,
+      "current_liabilities_usd": 27713000000,
+      "long_term_debt_usd": 12908000000,
+      "off_balance_sheet_debt_usd": 12800000000,
+      "retained_earnings_usd": 1051000000,
+      "working_capital_usd": 651000000
+    },
+    "cash_flow": {
+      "operating_cf_usd": -916000000,
+      "investing_cf_usd": -1184000000,
+      "financing_cf_usd": 2100000000,
+      "free_cash_flow_usd": -2100000000,
+      "capex_usd": 1184000000
+    },
+    "market_data": {
+      "market_cap_usd": 5680000000,
+      "stock_price_close": 9.06,
+      "shares_outstanding": 626900000
+    },
+    "computed_scores": {
+      "altman_z_score": 0.34,
+      "altman_zone": "DISTRESS",
+      "beneish_m_score": -0.72,
+      "beneish_manipulating": true,
+      "piotroski_f_score": 1,
+      "revenue_cf_ratio": -0.017,
+      "revenue_cf_divergence_pct": 580
+    },
+    "red_flags": [
+      {
+        "flag_type": "IMMINENT_COLLAPSE",
+        "severity": "CRITICAL",
+        "description": "Z-Score 0.34 — extreme distress. All financial ratios in terminal range. Net loss $618M."
+      },
+      {
+        "flag_type": "SEC_INVESTIGATION_ACTIVE",
+        "severity": "CRITICAL",
+        "description": "SEC formally launched investigation October 22 2001. CEO Jeff Skilling resigned August 14 2001."
+      },
+      {
+        "flag_type": "CREDIT_DOWNGRADE",
+        "severity": "CRITICAL",
+        "description": "All three agencies downgraded to near-junk. Moody's: Baa3. S&P: BBB-. Triggers $4B in SPE debt acceleration."
+      },
+      {
+        "flag_type": "EQUITY_DESTRUCTION",
+        "severity": "CRITICAL",
+        "description": "Stock fell from $83 to $9 — 89% destruction in 11 months. If hidden SPE debt consolidated, company is technically insolvent."
+      }
+    ],
+    "data_source": "SEC 10-Q Q3 2001",
+    "filed_date": "2001-11-19",
+    "restated": false,
+    "notes": "TERMINAL PHASE. Bankruptcy filed December 2, 2001. $74B in investor losses."
+  }
+]

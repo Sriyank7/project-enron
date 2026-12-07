@@ -1,0 +1,131 @@
+[
+  {
+    "_id": { "$oid": "650000000000000000000001" },
+    "name": "Enron Corporation",
+    "ticker": "ENE",
+    "sector": "Energy / Trading",
+    "industry": "Natural Gas & Electricity Trading",
+    "founded": 1985,
+    "headquarters": { "city": "Houston", "state": "Texas", "country": "USA" },
+    "employees_peak": 22000,
+    "subsidiaries": [
+      {
+        "name": "LJM Cayman LP",
+        "jurisdiction": "Cayman Islands",
+        "ownership_pct": 0,
+        "type": "Special Purpose Entity",
+        "purpose": "Off-balance-sheet debt concealment",
+        "created_year": 1999,
+        "hidden_debt_usd": 700000000,
+        "flag": "CRITICAL — Created by CFO Fastow to hide liabilities"
+      },
+      {
+        "name": "LJM2 Co-Investment LP",
+        "jurisdiction": "Cayman Islands",
+        "ownership_pct": 0,
+        "type": "Special Purpose Entity",
+        "purpose": "Off-balance-sheet debt concealment",
+        "created_year": 1999,
+        "hidden_debt_usd": 400000000,
+        "flag": "CRITICAL — CFO Fastow personally profited $30M+"
+      },
+      {
+        "name": "Raptor I (Talon LLC)",
+        "jurisdiction": "Delaware",
+        "ownership_pct": 3,
+        "type": "Special Purpose Entity",
+        "purpose": "Hedging vehicle — concealed losses on investments",
+        "created_year": 2000,
+        "hidden_debt_usd": 500000000,
+        "flag": "HIGH — Collapsed when Enron stock fell"
+      },
+      {
+        "name": "Raptor II (Timberwolf LLC)",
+        "jurisdiction": "Delaware",
+        "ownership_pct": 3,
+        "type": "Special Purpose Entity",
+        "purpose": "Hedging vehicle — concealed losses",
+        "created_year": 2000,
+        "hidden_debt_usd": 320000000,
+        "flag": "HIGH"
+      },
+      {
+        "name": "Enron Energy Services",
+        "jurisdiction": "Texas",
+        "ownership_pct": 100,
+        "type": "Operating Subsidiary",
+        "purpose": "Retail energy sales to commercial customers",
+        "created_year": 1997,
+        "hidden_debt_usd": 0,
+        "flag": "MEDIUM — Reported false profits; actual losses ~$1B"
+      },
+      {
+        "name": "Azurix Corp",
+        "jurisdiction": "Delaware",
+        "ownership_pct": 100,
+        "type": "Operating Subsidiary",
+        "purpose": "Global water utility operations",
+        "created_year": 1998,
+        "hidden_debt_usd": 0,
+        "flag": "MEDIUM — $2B acquisition that failed; losses concealed"
+      },
+      {
+        "name": "Enron Broadband Services",
+        "jurisdiction": "Texas",
+        "ownership_pct": 100,
+        "type": "Operating Subsidiary",
+        "purpose": "Fibre optic network and internet bandwidth trading",
+        "created_year": 1999,
+        "hidden_debt_usd": 0,
+        "flag": "HIGH — Mark-to-market accounting inflated revenues by $1B+"
+      },
+      {
+        "name": "Portland General Electric",
+        "jurisdiction": "Oregon",
+        "ownership_pct": 100,
+        "type": "Operating Subsidiary",
+        "purpose": "Regulated electric utility",
+        "created_year": 1997,
+        "hidden_debt_usd": 0,
+        "flag": "LOW — Legitimate utility; sold in 2006"
+      }
+    ],
+    "subsidiary_count_by_year": {
+      "1990": 30,
+      "1992": 45,
+      "1994": 80,
+      "1996": 200,
+      "1997": 490,
+      "1998": 874,
+      "1999": 1400,
+      "2000": 2832,
+      "2001": 3134
+    },
+    "auditor": {
+      "firm": "Arthur Andersen LLP",
+      "lead_partner": "David Duncan",
+      "tenure_years": 16,
+      "annual_fees_usd": 52000000,
+      "audit_fees_usd": 25000000,
+      "consulting_fees_usd": 27000000,
+      "flag": "CRITICAL — Consulting fees exceeded audit fees; independence compromised. Andersen later convicted of obstruction of justice."
+    },
+    "legal_counsel": {
+      "firm": "Vinson & Elkins LLP",
+      "relationship_since": 1986
+    },
+    "exchange_listings": [
+      { "exchange": "NYSE", "listed_date": "1986-01-01", "delisted_date": "2001-11-28", "peak_price_usd": 90.75, "delisting_price_usd": 0.26 }
+    ],
+    "credit_ratings": [
+      { "agency": "Moody's", "rating": "Baa1", "date": "2001-10-15", "outlook": "Negative" },
+      { "agency": "S&P", "rating": "BBB+", "date": "2001-10-15", "outlook": "Negative" },
+      { "agency": "Fitch", "rating": "BBB+", "date": "2001-10-15", "outlook": "Stable" }
+    ],
+    "status": "collapsed",
+    "collapse_date": "2001-12-02",
+    "collapse_reason": "Accounting fraud through Special Purpose Entities, inflated revenues via mark-to-market accounting, off-balance-sheet debt concealment, and executive self-dealing. SEC investigation launched October 2001.",
+    "total_investor_losses_usd": 74000000000,
+    "criminal_convictions": ["Jeffrey Skilling — 24 years (reduced to 14)", "Andrew Fastow — 6 years", "Kenneth Lay — convicted; died before sentencing"]
+  }
+]

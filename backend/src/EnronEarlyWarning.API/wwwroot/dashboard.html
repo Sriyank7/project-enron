@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Project Enron — Early Warning Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--navy2:#0F1E35;--navy3:#162540;--panel:#111D30;
+  --border:#1E3050;--red:#E03131;--red-dim:#7A1A1A;--gold:#D4A017;
+  --gold-dim:#6B5010;--teal:#1A8C8C;--teal-dim:#0D4545;--green:#2D8C4E;
+  --orange:#C85A1A;--white:#F0F4FA;--muted:#5A7090;--muted2:#3A5070;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{background:var(--navy);color:var(--white);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);pointer-events:none;z-index:9999}
+
+/* HEADER */
+.hdr{background:var(--navy2);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hdr-l{display:flex;align-items:center;gap:1rem}
+.logo{background:var(--red);color:#fff;font-family:var(--mono);font-weight:700;font-size:.72rem;letter-spacing:.15em;padding:.3rem .6rem}
+.hdr h1{font-family:var(--mono);font-size:.85rem;font-weight:600;letter-spacing:.08em}
+.hdr-r{display:flex;align-items:center;gap:1.5rem}
+.live{display:flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:.68rem;color:var(--teal)}
+.live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.api-st{font-family:var(--mono);font-size:.68rem;padding:.22rem .55rem;border:1px solid var(--border);color:var(--muted)}
+.api-st.ok{border-color:var(--teal);color:var(--teal)}.api-st.err{border-color:var(--red);color:var(--red)}
+
+/* LAYOUT */
+.main{padding:1.5rem 2rem;max-width:1600px;margin:0 auto}
+
+/* DEMO BANNER */
+.demo-ban{background:rgba(212,160,23,.1);border:1px solid var(--gold-dim);border-left:3px solid var(--gold);padding:.6rem 1.25rem;margin-bottom:1.2rem;font-family:var(--mono);font-size:.68rem;color:var(--gold);display:none}
+.demo-ban.on{display:block}
+
+/* ALERT BANNER */
+.alert-ban{background:linear-gradient(135deg,var(--red-dim),#3A0808);border:1px solid var(--red);border-left:4px solid var(--red);padding:.75rem 1.25rem;margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between;animation:fadeUp .5s ease}
+.alert-txt{font-family:var(--mono);font-size:.72rem;color:#FF8080;letter-spacing:.05em}
+.alert-sub{font-size:.68rem;color:#FF8080;margin-top:.2rem;font-family:var(--mono)}
+.alert-sc{font-family:var(--mono);font-size:1.6rem;font-weight:700;color:var(--red)}
+
+/* STAT CARDS */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:1.2rem}
+.sc{background:var(--panel);border:1px solid var(--border);padding:1.1rem;position:relative;overflow:hidden;animation:fadeUp .4s ease both}
+.sc::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:var(--ac,var(--teal))}
+.sc:nth-child(1){--ac:var(--red);animation-delay:.05s}
+.sc:nth-child(2){--ac:var(--gold);animation-delay:.1s}
+.sc:nth-child(3){--ac:var(--teal);animation-delay:.15s}
+.sc:nth-child(4){--ac:var(--orange);animation-delay:.2s}
+.sc:nth-child(5){--ac:var(--muted);animation-delay:.25s}
+.sc-lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase}
+.sc-val{font-family:var(--mono);font-size:1.7rem;font-weight:700;color:var(--ac,var(--white));line-height:1;margin-bottom:.2rem}
+.sc-sub{font-size:.68rem;color:var(--muted)}
+@keyframes fadeUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.2rem}
+.tab{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;padding:.7rem 1.2rem;cursor:pointer;color:var(--muted);border:none;border-bottom:2px solid transparent;background:none;text-transform:uppercase;transition:all .2s}
+.tab:hover{color:var(--white)}.tab.on{color:var(--white);border-bottom-color:var(--red)}
+.tc{display:none}.tc.on{display:block}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.g3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1rem;margin-bottom:1rem}
+.gf{margin-bottom:1rem}
+
+/* PANEL */
+.panel{background:var(--panel);border:1px solid var(--border);animation:fadeUp .5s ease both}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.2rem;border-bottom:1px solid var(--border)}
+.pt{font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pb{padding:1.2rem}
+.pbadge{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;padding:.18rem .5rem;border:1px solid}
+.pbadge.red{color:var(--red);border-color:var(--red);background:var(--red-dim)}
+.pbadge.gold{color:var(--gold);border-color:var(--gold);background:var(--gold-dim)}
+.pbadge.teal{color:var(--teal);border-color:var(--teal);background:var(--teal-dim)}
+.pbadge.mut{color:var(--muted);border-color:var(--muted2);background:transparent}
+
+/* CHARTS */
+.cw{position:relative;height:210px}.cwt{position:relative;height:270px}
+
+/* GAUGE */
+.gw{display:flex;flex-direction:column;align-items:center;padding:.8rem 0}
+.gc{width:200px!important;height:115px!important}
+.gs{font-family:var(--mono);font-size:2.8rem;font-weight:700;color:var(--red);line-height:1;margin-top:-.3rem}
+.gl{font-family:var(--mono);font-size:.72rem;letter-spacing:.15em;color:var(--red);margin-top:.2rem}
+.gp{font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-top:.3rem}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.45rem .7rem;border-bottom:1px solid var(--border)}
+.tbl td{font-family:var(--mono);font-size:.7rem;padding:.55rem .7rem;border-bottom:1px solid rgba(30,48,80,.5);vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.lvl{display:inline-block;padding:.12rem .45rem;font-size:.58rem;font-family:var(--mono);font-weight:700;letter-spacing:.08em}
+.lvl-LOW{background:rgba(45,140,78,.2);color:#5ED68A;border:1px solid rgba(45,140,78,.4)}
+.lvl-MEDIUM{background:rgba(212,160,23,.2);color:var(--gold);border:1px solid rgba(212,160,23,.4)}
+.lvl-HIGH{background:rgba(200,90,26,.2);color:#FF8040;border:1px solid rgba(200,90,26,.4)}
+.lvl-CRITICAL{background:rgba(224,49,49,.2);color:#FF6060;border:1px solid rgba(224,49,49,.4)}
+
+/* SCORE BAR */
+.sbar-w{display:flex;align-items:center;gap:.55rem}
+.sbar{flex:1;height:5px;background:var(--navy3)}
+.sbar-f{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold),var(--red));transition:width 1s ease}
+.snum{font-family:var(--mono);font-size:.68rem;color:var(--white);width:26px;text-align:right}
+
+/* EXEC */
+.er{display:grid;grid-template-columns:1.8fr 1.2fr 1fr 1fr;gap:.5rem;padding:.55rem 0;border-bottom:1px solid rgba(30,48,80,.5);align-items:center}
+.er:last-of-type{border-bottom:none}
+.en{font-size:.76rem;font-weight:600;color:var(--white)}.ero{font-size:.62rem;color:var(--muted);font-family:var(--mono)}
+.sa{font-family:var(--mono);font-size:.78rem;font-weight:700;color:var(--red)}
+
+/* FLAG FEED */
+.fi{display:flex;gap:.7rem;padding:.65rem 0;border-bottom:1px solid rgba(30,48,80,.5)}
+.fi:last-child{border-bottom:none}
+.fsev{font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.06em;padding:.12rem .38rem;height:fit-content;flex-shrink:0;margin-top:2px}
+.fsev.CRITICAL{background:var(--red-dim);color:#FF6060;border:1px solid var(--red)}
+.fsev.HIGH{background:rgba(200,90,26,.2);color:#FF8040;border:1px solid var(--orange)}
+.fsev.MEDIUM{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold)}
+.ft{font-size:.7rem;color:var(--muted);line-height:1.5}.ftype{font-family:var(--mono);font-size:.63rem;color:var(--white);margin-bottom:.1rem}
+.fper{font-family:var(--mono);font-size:.58rem;color:var(--muted2)}
+
+/* REG */
+.ri{display:flex;gap:.9rem;padding:.6rem 0;border-bottom:1px solid rgba(30,48,80,.4);align-items:flex-start}
+.ri:last-child{border-bottom:none}
+.rd{font-family:var(--mono);font-size:.62rem;color:var(--muted);width:62px;flex-shrink:0;margin-top:2px}
+.rsev{width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.58rem;font-weight:700;flex-shrink:0}
+.rdesc{font-size:.7rem;color:var(--muted);line-height:1.5}.rtype{font-family:var(--mono);font-size:.63rem;color:var(--white);margin-bottom:.1rem}
+
+/* INSIGHT */
+.ins{background:linear-gradient(135deg,rgba(26,140,140,.08),rgba(26,140,140,.03));border:1px solid var(--teal-dim);border-left:3px solid var(--teal);padding:.9rem 1.1rem;margin-top:.9rem}
+.ins-lbl{font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;color:var(--teal);margin-bottom:.35rem;text-transform:uppercase}
+.ins-txt{font-size:.73rem;color:var(--muted);line-height:1.6}
+.ins-txt strong{color:var(--white);font-weight:600}
+
+/* FOOTER */
+.footer{border-top:1px solid var(--border);padding:.9rem 2rem;display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem}
+.footer-t{font-family:var(--mono);font-size:.62rem;color:var(--muted2)}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-l">
+    <span class="logo">ENE</span>
+    <h1>ENRON EARLY WARNING SYSTEM</h1>
+  </div>
+  <div class="hdr-r">
+    <span class="live" id="liveLabel">LIVE DATA</span>
+    <span class="api-st" id="apiStatus">API: CONNECTING...</span>
+  </div>
+</header>
+
+<main class="main">
+  <div class="demo-ban" id="demoBanner">⚠ DEMO MODE — API not reachable. Showing reconstructed Enron historical data. Start C# API at http://localhost:5000 and refresh to connect live data.</div>
+
+  <div class="alert-ban">
+    <div>
+      <div class="alert-txt">⚠ ACTIVE CRITICAL ALERT — ENRON CORPORATION [NYSE: ENE]</div>
+      <div class="alert-sub" id="alertSub">Loading alert data...</div>
+    </div>
+    <div class="alert-sc" id="alertSc">--/100</div>
+  </div>
+
+  <div class="stats">
+    <div class="sc"><div class="sc-lbl">Composite Risk</div><div class="sc-val" id="s1">--</div><div class="sc-sub" id="s1b">Loading...</div></div>
+    <div class="sc"><div class="sc-lbl">Altman Z-Score</div><div class="sc-val" id="s2" style="--ac:var(--gold)">--</div><div class="sc-sub" id="s2b">Baseline 1996: 3.21</div></div>
+    <div class="sc"><div class="sc-lbl">Beneish M-Score</div><div class="sc-val" id="s3" style="--ac:var(--teal)">--</div><div class="sc-sub" id="s3b">Threshold: −1.78</div></div>
+    <div class="sc"><div class="sc-lbl">Insider Sales</div><div class="sc-val" id="s4" style="--ac:var(--orange)">$564M</div><div class="sc-sub">All executives combined</div></div>
+    <div class="sc"><div class="sc-lbl">Investor Losses</div><div class="sc-val" style="--ac:var(--muted)">$74B</div><div class="sc-sub">December 2, 2001</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="sw('overview',this)">Overview</button>
+    <button class="tab" onclick="sw('financial',this)">Financial Health</button>
+    <button class="tab" onclick="sw('executives',this)">Executive Behavior</button>
+    <button class="tab" onclick="sw('regulatory',this)">Regulatory</button>
+    <button class="tab" onclick="sw('queries',this)">Query Results</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="tc on" id="t-overview">
+    <div class="g3">
+      <div class="panel">
+        <div class="ph"><span class="pt">Composite Risk Gauge</span><span class="pbadge red" id="gb">CRITICAL</span></div>
+        <div class="pb">
+          <div class="gw">
+            <canvas class="gc" id="gaugeC"></canvas>
+            <div class="gs" id="gscore">--</div>
+            <div class="gl" id="glevel">LOADING</div>
+            <div class="gp" id="gperiod">Period: --</div>
+          </div>
+          <div class="ins"><div class="ins-lbl">System Recommendation</div><div class="ins-txt" id="grec">Loading...</div></div>
+        </div>
+      </div>
+      <div class="panel" style="grid-column:span 2">
+        <div class="ph"><span class="pt">Risk Score Timeline 1996–2001</span><span class="pbadge red">6 PERIODS</span></div>
+        <div class="pb"><div class="cwt"><canvas id="rtChart"></canvas></div></div>
+      </div>
+    </div>
+    <div class="panel gf">
+      <div class="ph"><span class="pt">Period-by-Period Risk Breakdown</span><span class="pbadge mut">EARLY WARNING TIMELINE</span></div>
+      <div class="pb"><table class="tbl"><thead><tr><th>Period</th><th>Score</th><th>Level</th><th>Alerts</th><th>Top Signal</th></tr></thead><tbody id="rtBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- FINANCIAL -->
+  <div class="tc" id="t-financial">
+    <div class="g2">
+      <div class="panel">
+        <div class="ph"><span class="pt">Altman Z-Score — Bankruptcy Trajectory</span><span class="pbadge gold">DISTRESS &lt; 1.81</span></div>
+        <div class="pb">
+          <div class="cwt"><canvas id="zChart"></canvas></div>
+          <div class="ins"><div class="ins-lbl">Key Finding</div><div class="ins-txt">Z-Score fell from <strong>3.21 (SAFE)</strong> in 1996 to <strong>0.34 (TERMINAL)</strong> by Q3 2001. Crossed into grey zone <strong>1997</strong>, distress zone <strong>1999</strong> — 2 years before bankruptcy.</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="pt">Beneish M-Score — Manipulation Signal</span><span class="pbadge red">THRESHOLD −1.78</span></div>
+        <div class="pb">
+          <div class="cwt"><canvas id="mChart"></canvas></div>
+          <div class="ins"><div class="ins-lbl">Key Finding</div><div class="ins-txt">M-Score crossed the <strong>−1.78 manipulation threshold in 1999</strong>. Reached <strong>−0.72</strong> by 2001 — extreme earnings manipulation via mark-to-market accounting.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel gf">
+      <div class="ph"><span class="pt">Revenue vs Operating Cash Flow — The Core Fraud Signal</span><span class="pbadge red">DIVERGENCE FROM 1997</span></div>
+      <div class="pb">
+        <div class="cwt"><canvas id="rcfChart"></canvas></div>
+        <div class="ins"><div class="ins-lbl">Why This Matters</div><div class="ins-txt">Enron reported <strong>$100.8B revenue in FY2000</strong> but operating CF was only <strong>$4.8B (4.7%)</strong>. In 1999 operating CF went <strong>negative (−$452M)</strong> while reporting <strong>$893M net income</strong> — mathematically impossible without artificial inflation.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXECUTIVES -->
+  <div class="tc" id="t-executives">
+    <div class="g2">
+      <div class="panel">
+        <div class="ph"><span class="pt">Insider Sales — Ranked by Executive</span><span class="pbadge red">TOTAL: $564M+</span></div>
+        <div class="pb">
+          <div id="execList"></div>
+          <div class="ins"><div class="ins-lbl">Critical Pattern</div><div class="ins-txt">While Ken Lay emailed employees urging stock purchase, he was <strong>simultaneously selling $107M of his own shares</strong>. All 5 executives sold simultaneously in 2000–2001 — a coordinated exit signal.</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="pt">Insider Trade Timeline</span><span class="pbadge red">SELL EVENTS</span></div>
+        <div class="pb">
+          <div class="cwt"><canvas id="itChart"></canvas></div>
+          <div class="ins"><div class="ins-lbl">Key Finding</div><div class="ins-txt">Lou Pai's <strong>$214M single-block sale</strong> in May 2001 — 198 days before collapse — is the largest insider transaction in the dataset. Resigned immediately after and was never criminally charged.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel gf">
+      <div class="ph"><span class="pt">Executive Red Flag Feed</span><span class="pbadge red">CHRONOLOGICAL</span></div>
+      <div class="pb" id="rfFeed"></div>
+    </div>
+  </div>
+
+  <!-- REGULATORY -->
+  <div class="tc" id="t-regulatory">
+    <div class="g2">
+      <div class="panel">
+        <div class="ph"><span class="pt">Regulatory Event Severity Over Time</span><span class="pbadge red">7 EVENTS</span></div>
+        <div class="pb"><div class="cwt"><canvas id="regChart"></canvas></div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="pt">Subsidiary Proliferation — SPE Growth</span><span class="pbadge red">30 → 3,134</span></div>
+        <div class="pb">
+          <div class="cwt"><canvas id="speChart"></canvas></div>
+          <div class="ins"><div class="ins-lbl">Key Finding</div><div class="ins-txt">Grew from <strong>30 subsidiaries in 1990</strong> to <strong>3,134 by 2001</strong> — 100× increase. Explosion from 1998 tracks CFO Fastow's creation of LJM and Raptor SPE structures to hide debt.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel gf">
+      <div class="ph"><span class="pt">Regulatory Event Timeline</span><span class="pbadge mut">SEVERITY SCORED 1–10</span></div>
+      <div class="pb" id="regFeed"></div>
+    </div>
+  </div>
+
+  <!-- QUERIES -->
+  <div class="tc" id="t-queries">
+    <div class="g2">
+      <div class="panel"><div class="ph"><span class="pt">Q01 — Revenue vs Cash Flow Divergence</span><span class="pbadge red">FRAUD SIGNAL</span></div><div class="pb" id="q01"></div></div>
+      <div class="panel"><div class="ph"><span class="pt">Q02 — Hidden Off-Balance-Sheet Debt</span><span class="pbadge red">SPE EXPOSURE</span></div><div class="pb" id="q02"></div></div>
+    </div>
+    <div class="g2">
+      <div class="panel"><div class="ph"><span class="pt">Q18 — Multi-Signal Convergence</span><span class="pbadge red">PERFECT STORM</span></div><div class="pb" id="q18"></div></div>
+      <div class="panel"><div class="ph"><span class="pt">Q21 — Operating Margin Anomaly</span><span class="pbadge red">IMPOSSIBLE MARGIN</span></div><div class="pb" id="q21"></div></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <span class="footer-t">PROJECT ENRON — Corporate Collapse Early Warning System</span>
+  <span class="footer-t">MongoDB + C# .NET | Altman Z-Score (1968) + Beneish M-Score (1999)</span>
+  <span class="footer-t" id="ftime">--</span>
+</footer>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────
+const API='http://localhost:5000/api';
+let demo=false;
+
+// ─── DEMO DATA ────────────────────────────────────────────────
+const D={
+  risk:[
+    {period:{label:'FY1996'},composite_score:12, risk_level:'LOW',     triggered_alerts:[],                                                    recommendation:'No action required. Routine monitoring.'},
+    {period:{label:'FY1997'},composite_score:41, risk_level:'MEDIUM',  triggered_alerts:['CASH_FLOW_DIVERGENCE','Z_SCORE_GREY_ZONE','DEBT_SURGE'],recommendation:'Enhanced monitoring. Request cash flow breakdown.'},
+    {period:{label:'FY1998'},composite_score:51, risk_level:'MEDIUM',  triggered_alerts:['BENEISH_APPROACHING','OFF_BALANCE_SHEET_DETECTED','FREE_CF_NEGATIVE','SEC_COMMENT_LETTER'],recommendation:'ESCALATE. Request SPE/partnership disclosure.'},
+    {period:{label:'FY1999'},composite_score:68, risk_level:'HIGH',    triggered_alerts:['ALTMAN_DISTRESS_ZONE','BENEISH_MANIPULATION_CONFIRMED','OPERATING_CF_NEGATIVE','SPE_PROLIFERATION','INSIDER_SELL_THRESHOLD'],recommendation:'CRITICAL ALERT: Place on watchlist. Report to risk committee.'},
+    {period:{label:'FY2000'},composite_score:86, risk_level:'CRITICAL',triggered_alerts:['ALL_DIMENSIONS_EXTREME','INSIDER_SELL_$400M','IMPOSSIBLE_MARGIN_1.38%','HIDDEN_DEBT_$11.8B','MULTIPLE_INVESTIGATIONS'],recommendation:'IMMEDIATE ACTION: Refer to regulators. Issue investor alert. Exit positions.'},
+    {period:{label:'Q3 2001'},composite_score:99,risk_level:'CRITICAL',triggered_alerts:['IMMINENT_COLLAPSE','CEO_CFO_BOTH_DEPARTED','SEC_CRIMINAL_INVESTIGATION','CREDIT_NEAR_JUNK','DYNEGY_MERGER_COLLAPSED'],recommendation:'COLLAPSE IMMINENT: Preserve evidence. Cooperate with regulators.'}
+  ],
+  fin:[
+    {period:{label:'FY1996'},computed_scores:{altman_z_score:3.21,altman_zone:'SAFE',   beneish_m_score:-2.41,beneish_manipulating:false},income_statement:{revenue_usd:13289000000,ebit_usd:909000000},cash_flow:{operating_cf_usd:742000000},  balance_sheet:{off_balance_sheet_debt_usd:0,long_term_debt_usd:3349000000,total_assets_usd:16137000000}},
+    {period:{label:'FY1997'},computed_scores:{altman_z_score:2.39,altman_zone:'GREY',   beneish_m_score:-1.92,beneish_manipulating:false},income_statement:{revenue_usd:20273000000,ebit_usd:749000000}, cash_flow:{operating_cf_usd:276000000},  balance_sheet:{off_balance_sheet_debt_usd:0,long_term_debt_usd:6254000000,total_assets_usd:23422000000}},
+    {period:{label:'FY1998'},computed_scores:{altman_z_score:2.11,altman_zone:'GREY',   beneish_m_score:-1.81,beneish_manipulating:false},income_statement:{revenue_usd:31260000000,ebit_usd:886000000}, cash_flow:{operating_cf_usd:1873000000}, balance_sheet:{off_balance_sheet_debt_usd:600000000,long_term_debt_usd:7357000000,total_assets_usd:29350000000}},
+    {period:{label:'FY1999'},computed_scores:{altman_z_score:1.74,altman_zone:'DISTRESS',beneish_m_score:-1.65,beneish_manipulating:true}, income_statement:{revenue_usd:40112000000,ebit_usd:803000000}, cash_flow:{operating_cf_usd:-452000000}, balance_sheet:{off_balance_sheet_debt_usd:2800000000,long_term_debt_usd:8152000000,total_assets_usd:33381000000}},
+    {period:{label:'FY2000'},computed_scores:{altman_z_score:1.19,altman_zone:'DISTRESS',beneish_m_score:-1.21,beneish_manipulating:true}, income_statement:{revenue_usd:100789000000,ebit_usd:1394000000},cash_flow:{operating_cf_usd:4779000000}, balance_sheet:{off_balance_sheet_debt_usd:11800000000,long_term_debt_usd:10229000000,total_assets_usd:65503000000}},
+    {period:{label:'Q3 2001'},computed_scores:{altman_z_score:0.34,altman_zone:'DISTRESS',beneish_m_score:-0.72,beneish_manipulating:true}, income_statement:{revenue_usd:55000000000,ebit_usd:-1200000000},cash_flow:{operating_cf_usd:-916000000}, balance_sheet:{off_balance_sheet_debt_usd:12800000000,long_term_debt_usd:12908000000,total_assets_usd:61948000000}}
+  ],
+  execs:[
+    {name:'Lou Pai',    role:'CEO — Enron Xcelerator',  total:270000000,outcome:'Not charged. Settled $31M.'},
+    {name:'Ken Lay',    role:'Chairman & CEO',           total:107000000,outcome:'Convicted 10 counts. Died pre-sentencing.'},
+    {name:'Rebecca Mark',role:'Vice Chairman',           total:82500000, outcome:'Not charged.'},
+    {name:'Jeff Skilling',role:'President & CEO',        total:75590000, outcome:'19 counts. Served 14 years.'},
+    {name:'Andrew Fastow',role:'Chief Financial Officer',total:30000000, outcome:'Pled guilty. 6 years. Key witness.'}
+  ],
+  trades:[
+    {exec:'Lou Pai',    date:'2001-05-18',val:214.7,days:198, flag:true},
+    {exec:'Jeff Skilling',date:'2001-01-24',val:35.3,days:312,flag:true},
+    {exec:'Ken Lay',    date:'2001-04-12',val:21.1,days:234,  flag:true},
+    {exec:'Ken Lay',    date:'2001-07-18',val:19.1,days:137,  flag:true},
+    {exec:'A. Fastow',  date:'2000-11-10',val:16.4,days:387,  flag:true}
+  ],
+  reg:[
+    {date:'1997-02-05',type:'AUDIT_CONCERN',       reg:'Arthur Andersen',sev:4, out:'dismissed',   desc:'Internal memo flagged aggressive revenue recognition. Overridden by partner earning $52M/yr from Enron.'},
+    {date:'1998-09-14',type:'SEC_INFORMAL_INQUIRY', reg:'SEC',            sev:5, out:'dismissed',   desc:'SEC questioned mark-to-market accounting for long-term energy contracts. Enron legal arguments accepted.'},
+    {date:'2000-03-20',type:'FERC_INVESTIGATION',   reg:'FERC',           sev:7, out:'investigation',desc:'California energy market manipulation. Trader memos named "Death Star", "Fat Boy", "Get Shorty".'},
+    {date:'2001-08-15',type:'INTERNAL_WHISTLEBLOWER',reg:'Internal/Board',sev:9, out:'dismissed',   desc:'VP Sherron Watkins warned CEO Lay of "wave of accounting scandals." Ignored after self-serving review.'},
+    {date:'2001-10-22',type:'SEC_FORMAL_INVESTIGATION',reg:'SEC',         sev:10,out:'criminal_charges',desc:'SEC formally launched investigation after $1.2B equity reduction disclosure. Triggered final collapse.'},
+    {date:'2002-01-09',type:'DOJ_CRIMINAL_INDICTMENT',reg:'DOJ',          sev:10,out:'criminal_charges',desc:'Fastow indicted 78 counts. Arthur Andersen indicted for shredding documents. 28,000 Andersen jobs lost.'},
+    {date:'2002-02-12',type:'CONGRESSIONAL_INVESTIGATION',reg:'US Senate',sev:10,out:'regulatory_reform',desc:'Senate hearings led directly to Sarbanes-Oxley Act 2002 — most significant US financial reform in 70 years.'}
+  ],
+  spe:{'1990':30,'1992':45,'1994':80,'1996':200,'1997':490,'1998':874,'1999':1400,'2000':2832,'2001':3134}
+};
+
+// ─── CHART REGISTRY ───────────────────────────────────────────
+const charts={};
+Chart.defaults.color='#5A7090';Chart.defaults.borderColor='#1E3050';
+Chart.defaults.font.family='IBM Plex Mono';Chart.defaults.font.size=11;
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+// ─── TAB SWITCH ───────────────────────────────────────────────
+function sw(name,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('t-'+name).classList.add('on');
+}
+
+// ─── FETCH ────────────────────────────────────────────────────
+async function apiFetch(ep){
+  const r=await fetch(API+ep,{signal:AbortSignal.timeout(4000)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────
+async function init(){
+  document.getElementById('ftime').textContent=new Date().toLocaleString();
+  let risk=D.risk, fin=D.fin, execs=D.execs, reg=D.reg;
+  try{
+    const [rh,fd,ed]=await Promise.all([
+      apiFetch('/risk/ENE/history'),
+      apiFetch('/financials/ENE/timeseries'),
+      apiFetch('/executives/ENE/trades')
+    ]);
+    risk=rh.timeline??rh;
+    fin=(fd.data??fd);
+    execs=ed;
+    document.getElementById('apiStatus').textContent='API: CONNECTED';
+    document.getElementById('apiStatus').className='api-st ok';
+  }catch(e){
+    demo=true;
+    document.getElementById('apiStatus').textContent='API: DEMO MODE';
+    document.getElementById('apiStatus').className='api-st err';
+    document.getElementById('demoBanner').classList.add('on');
+    document.getElementById('liveLabel').style.color='#C85A1A';
+  }
+  renderStats(risk,fin);
+  renderGauge(risk);
+  renderRiskTimeline(risk);
+  renderRiskTable(risk);
+  renderZ(fin);renderM(fin);renderRCF(fin);
+  renderExecs();renderTrades();renderFlags();
+  renderReg(reg);renderRegChart(reg);renderSpe();
+  renderQ(fin);
+}
+
+// ─── STATS ────────────────────────────────────────────────────
+function renderStats(risk,fin){
+  const last=risk[risk.length-1];
+  const sc=last?.composite_score??last?.compositeScore??99;
+  const lv=last?.risk_level??last?.riskLevel??'CRITICAL';
+  document.getElementById('s1').textContent=sc;
+  document.getElementById('s1b').textContent=lv;
+  document.getElementById('alertSc').textContent=sc+'/100';
+  document.getElementById('alertSub').textContent=(last?.triggered_alerts??last?.triggeredAlerts??[])[0]??'Multiple critical signals active';
+  const fins=Array.isArray(fin)?fin:(fin?.data??[]);
+  const lf=fins[fins.length-1];
+  if(lf){
+    const s=lf.computed_scores??lf;
+    const z=s?.altman_z_score??s?.altmanZScore??0.34;
+    const m=s?.beneish_m_score??s?.beneishMScore??-0.72;
+    document.getElementById('s2').textContent=z;
+    document.getElementById('s2b').textContent='Zone: '+(s?.altman_zone??s?.altmanZone??'DISTRESS');
+    document.getElementById('s3').textContent=m;
+    document.getElementById('s3b').textContent=m>-1.78?'⚠ MANIPULATION LIKELY':'Below threshold';
+  }
+}
+
+// ─── GAUGE ────────────────────────────────────────────────────
+function renderGauge(risk){
+  const last=risk[risk.length-1];
+  const sc=last?.composite_score??last?.compositeScore??99;
+  const lv=last?.risk_level??last?.riskLevel??'CRITICAL';
+  const pd=last?.period?.label??'FY2000';
+  const rc=last?.recommendation??'IMMEDIATE ACTION REQUIRED.';
+  document.getElementById('gscore').textContent=sc;
+  document.getElementById('glevel').textContent=lv;
+  document.getElementById('gperiod').textContent='Period: '+pd;
+  document.getElementById('grec').textContent=rc;
+  dc('gauge');
+  const col=sc>=81?'#E03131':sc>=66?'#C85A1A':sc>=41?'#D4A017':'#2D8C4E';
+  charts['gauge']=new Chart(document.getElementById('gaugeC').getContext('2d'),{
+    type:'doughnut',
+    data:{datasets:[{data:[sc,100-sc],backgroundColor:[col,'#1E3050'],borderWidth:0,circumference:180,rotation:270}]},
+    options:{responsive:true,cutout:'75%',plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{duration:1200,easing:'easeOutQuart'}}
+  });
+}
+
+// ─── RISK TIMELINE CHART ──────────────────────────────────────
+function renderRiskTimeline(risk){
+  const rows=Array.isArray(risk)?risk:[];
+  const labs=rows.map(r=>r.period?.label??'');
+  const vals=rows.map(r=>r.composite_score??r.compositeScore??0);
+  const cols=vals.map(v=>v>=81?'rgba(224,49,49,.75)':v>=66?'rgba(200,90,26,.7)':v>=41?'rgba(212,160,23,.65)':'rgba(45,140,78,.6)');
+  dc('rt');
+  charts['rt']=new Chart(document.getElementById('rtChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:labs,datasets:[
+      {label:'Composite Risk Score',data:vals,backgroundColor:cols,borderWidth:0,borderRadius:2},
+      {label:'CRITICAL (81)',data:labs.map(()=>81),type:'line',borderColor:'#E03131',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false},
+      {label:'HIGH (66)',    data:labs.map(()=>66),type:'line',borderColor:'#C85A1A',borderDash:[4,4],borderWidth:1,  pointRadius:0,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12,padding:14}}},
+      scales:{y:{min:0,max:105,grid:{color:'#1E3050'}},x:{grid:{display:false}}},animation:{duration:800}}
+  });
+}
+
+// ─── RISK TABLE ───────────────────────────────────────────────
+function renderRiskTable(risk){
+  const rows=Array.isArray(risk)?risk:[];
+  document.getElementById('rtBody').innerHTML=rows.map(r=>{
+    const sc=r.composite_score??r.compositeScore??0;
+    const lv=r.risk_level??r.riskLevel??'';
+    const al=r.triggered_alerts??r.triggeredAlerts??[];
+    const pd=r.period?.label??'';
+    return `<tr>
+      <td style="color:var(--white)">${pd}</td>
+      <td><div class="sbar-w"><div class="sbar"><div class="sbar-f" style="width:${sc}%"></div></div><span class="snum">${sc}</span></div></td>
+      <td><span class="lvl lvl-${lv}">${lv}</span></td>
+      <td style="color:${al.length>3?'#FF6060':al.length>1?'#FF8040':'var(--muted)'};font-family:var(--mono)">${al.length}</td>
+      <td style="color:var(--muted);font-size:.66rem;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${al[0]??'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Z-SCORE CHART ────────────────────────────────────────────
+function renderZ(fin){
+  const fins=Array.isArray(fin)?fin:(fin?.data??[]);
+  const labs=fins.map(f=>f.period?.label??'');
+  const zs=fins.map(f=>(f.computed_scores??f)?.altman_z_score??0);
+  dc('z');
+  charts['z']=new Chart(document.getElementById('zChart').getContext('2d'),{
+    type:'line',
+    data:{labels:labs,datasets:[
+      {label:'Altman Z-Score',data:zs,borderColor:'#D4A017',backgroundColor:'rgba(212,160,23,.08)',borderWidth:2.5,pointBackgroundColor:zs.map(z=>z<1.81?'#E03131':z<2.99?'#D4A017':'#2D8C4E'),pointRadius:5,fill:true,tension:.3},
+      {label:'Distress (1.81)',data:labs.map(()=>1.81),borderColor:'#E03131',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false},
+      {label:'Grey (2.99)',    data:labs.map(()=>2.99),borderColor:'#C85A1A',borderDash:[5,5],borderWidth:1,  pointRadius:0,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12}}},
+      scales:{y:{min:0,max:4,grid:{color:'#1E3050'},title:{display:true,text:'Z-Score',color:'#5A7090'}},x:{grid:{display:false}}}}
+  });
+}
+
+// ─── M-SCORE CHART ────────────────────────────────────────────
+function renderM(fin){
+  const fins=Array.isArray(fin)?fin:(fin?.data??[]);
+  const labs=fins.map(f=>f.period?.label??'');
+  const ms=fins.map(f=>(f.computed_scores??f)?.beneish_m_score??0);
+  dc('m');
+  charts['m']=new Chart(document.getElementById('mChart').getContext('2d'),{
+    type:'line',
+    data:{labels:labs,datasets:[
+      {label:'Beneish M-Score',data:ms,borderColor:'#1A8C8C',backgroundColor:'rgba(26,140,140,.08)',borderWidth:2.5,pointBackgroundColor:ms.map(m=>m>-1.78?'#E03131':'#1A8C8C'),pointRadius:5,fill:true,tension:.3},
+      {label:'Manipulation (−1.78)',data:labs.map(()=>-1.78),borderColor:'#E03131',borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12}}},
+      scales:{y:{grid:{color:'#1E3050'},title:{display:true,text:'M-Score',color:'#5A7090'}},x:{grid:{display:false}}}}
+  });
+}
+
+// ─── REVENUE vs CF ────────────────────────────────────────────
+function renderRCF(fin){
+  const fins=Array.isArray(fin)?fin:(fin?.data??[]);
+  const labs=fins.map(f=>f.period?.label??'');
+  const rev=fins.map(f=>Math.round((f.income_statement??f)?.revenue_usd/1e9*10)/10);
+  const cf=fins.map(f=>Math.round((f.cash_flow??f)?.operating_cf_usd/1e9*10)/10);
+  dc('rcf');
+  charts['rcf']=new Chart(document.getElementById('rcfChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:labs,datasets:[
+      {label:'Revenue ($B)',         data:rev,backgroundColor:'rgba(26,140,140,.5)',borderColor:'#1A8C8C',borderWidth:1,borderRadius:2},
+      {label:'Operating CF ($B)',    data:cf, backgroundColor:cf.map(v=>v<0?'rgba(224,49,49,.6)':'rgba(212,160,23,.5)'),borderColor:cf.map(v=>v<0?'#E03131':'#D4A017'),borderWidth:1,borderRadius:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:12}}},
+      scales:{y:{grid:{color:'#1E3050'},title:{display:true,text:'USD Billions',color:'#5A7090'}},x:{grid:{display:false}}}}
+  });
+}
+
+// ─── EXECS ────────────────────────────────────────────────────
+function renderExecs(){
+  const ex=D.execs;
+  const tot=ex.reduce((s,e)=>s+e.total,0);
+  document.getElementById('execList').innerHTML=`
+    <div class="er" style="border-bottom:1px solid var(--border);margin-bottom:.4rem">
+      <span style="font-family:var(--mono);font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Executive</span>
+      <span style="font-family:var(--mono);font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Total Sold</span>
+      <span style="font-family:var(--mono);font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Share</span>
+      <span style="font-family:var(--mono);font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em">Outcome</span>
+    </div>
+    ${ex.map(e=>{
+      const pct=(e.total/tot*100).toFixed(1);
+      return `<div class="er">
+        <div><div class="en">${e.name}</div><div class="ero">${e.role}</div></div>
+        <div class="sa">$${(e.total/1e6).toFixed(0)}M</div>
+        <div><div class="sbar" style="width:75px;display:inline-block"><div class="sbar-f" style="width:${pct}%"></div></div><span style="font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-left:5px">${pct}%</span></div>
+        <div style="font-size:.62rem;color:var(--muted);line-height:1.4">${e.outcome.split('.')[0]}.</div>
+      </div>`;
+    }).join('')}
+    <div style="padding:.7rem 0;border-top:1px solid var(--border);margin-top:.4rem;display:flex;justify-content:space-between">
+      <span style="font-family:var(--mono);font-size:.68rem;color:var(--muted)">TOTAL INSIDER SALES</span>
+      <span style="font-family:var(--mono);font-size:.88rem;font-weight:700;color:var(--red)">$${(tot/1e6).toFixed(0)}M</span>
+    </div>`;
+}
+
+// ─── INSIDER TRADE CHART ──────────────────────────────────────
+function renderTrades(){
+  const tr=D.trades;
+  dc('it');
+  charts['it']=new Chart(document.getElementById('itChart').getContext('2d'),{
+    type:'bar',
+    data:{
+      labels:tr.map(t=>`${t.exec.split(' ').pop()}\n${t.date.slice(0,7)}`),
+      datasets:[{label:'Sale Value ($M)',data:tr.map(t=>t.val),backgroundColor:tr.map(t=>t.flag?'rgba(224,49,49,.7)':'rgba(200,90,26,.5)'),borderRadius:2}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:'#1E3050'},title:{display:true,text:'USD Millions',color:'#5A7090'}},x:{grid:{display:false}}}}
+  });
+}
+
+// ─── RED FLAGS ────────────────────────────────────────────────
+function renderFlags(){
+  const flags=[
+    {sev:'CRITICAL',type:'INSIDER_SELLING_WHILE_PROMOTING',per:'Apr 2001',desc:'Ken Lay emailed employees urging stock purchase while simultaneously selling $21M of his own shares.'},
+    {sev:'CRITICAL',type:'OPERATING_CF_NEGATIVE',           per:'FY1999', desc:'Operating cash flow turned negative (−$452M) while reporting $893M net income — mathematically impossible.'},
+    {sev:'CRITICAL',type:'CFO_SPE_CONFLICT_OF_INTEREST',    per:'1999',   desc:'CFO Fastow personally managed and profited $30M+ from LJM entities he was supposed to independently oversee.'},
+    {sev:'HIGH',    type:'AUDITOR_INDEPENDENCE_COMPROMISED', per:'1997–2001',desc:'Arthur Andersen earned $27M in consulting fees vs $25M in audit fees. Consulting exceeded audit revenue.'},
+    {sev:'CRITICAL',type:'WHISTLEBLOWER_WARNING_IGNORED',   per:'Aug 2001',desc:'VP Sherron Watkins warned CEO Lay of "wave of accounting scandals." Dismissed after self-serving internal review.'},
+    {sev:'CRITICAL',type:'SUDDEN_CEO_RESIGNATION',          per:'Aug 2001',desc:'CEO Skilling resigned abruptly citing "personal reasons" — 109 days before bankruptcy. No succession plan provided.'}
+  ];
+  document.getElementById('rfFeed').innerHTML=flags.map(f=>`
+    <div class="fi"><span class="fsev ${f.sev}">${f.sev}</span>
+    <div><div class="ftype">${f.type}</div><div class="ft">${f.desc}</div><div class="fper">${f.per}</div></div></div>`).join('');
+}
+
+// ─── REGULATORY FEED ──────────────────────────────────────────
+function renderReg(reg){
+  const sc=s=>s>=9?'#E03131':s>=6?'#C85A1A':s>=4?'#D4A017':'#2D8C4E';
+  document.getElementById('regFeed').innerHTML=reg.map(r=>`
+    <div class="ri">
+      <span class="rd">${(r.date||'').slice(0,7)}</span>
+      <div class="rsev" style="background:${sc(r.severity??0)}22;color:${sc(r.severity??0)};border:1px solid ${sc(r.severity??0)}44">${r.severity??0}</div>
+      <div><div class="rtype">${r.type??r.event_type??''}</div><div class="rdesc">${r.desc??r.description??''}</div>
+      <div style="font-family:var(--mono);font-size:.58rem;color:var(--muted2);margin-top:.2rem">${r.reg??r.regulator??''} — ${(r.out??r.outcome??'').toUpperCase()}</div></div>
+    </div>`).join('');
+}
+
+// ─── REGULATORY CHART ─────────────────────────────────────────
+function renderRegChart(reg){
+  const sc=s=>s>=9?'rgba(224,49,49,.7)':s>=6?'rgba(200,90,26,.6)':'rgba(212,160,23,.5)';
+  dc('reg');
+  charts['reg']=new Chart(document.getElementById('regChart').getContext('2d'),{
+    type:'bar',
+    data:{labels:reg.map(r=>(r.date||'').slice(0,7)),datasets:[{label:'Severity',data:reg.map(r=>r.severity??0),backgroundColor:reg.map(r=>sc(r.severity??0)),borderRadius:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{min:0,max:10,grid:{color:'#1E3050'},title:{display:true,text:'Severity Score',color:'#5A7090'}},x:{grid:{display:false}}}}
+  });
+}
+
+// ─── SPE CHART ────────────────────────────────────────────────
+function renderSpe(){
+  const labs=Object.keys(D.spe),vals=Object.values(D.spe);
+  dc('spe');
+  charts['spe']=new Chart(document.getElementById('speChart').getContext('2d'),{
+    type:'line',
+    data:{labels:labs,datasets:[{label:'Subsidiary Count',data:vals,borderColor:'#E03131',backgroundColor:'rgba(224,49,49,.08)',borderWidth:2.5,pointBackgroundColor:vals.map(v=>v>1000?'#E03131':v>400?'#D4A017':'#2D8C4E'),pointRadius:5,fill:true,tension:.3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:'#1E3050'},title:{display:true,text:'Entity Count',color:'#5A7090'}},x:{grid:{display:false}}}}
+  });
+}
+
+// ─── QUERY TABLES ────────────────────────────────────────────
+function renderQ(fin){
+  const fins=Array.isArray(fin)?fin:(fin?.data??D.fin);
+  const row=(cells,hdr)=>hdr?`<tr>${cells.map(c=>`<th>${c}</th>`).join('')}</tr>`:`<tr>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+
+  // Q01
+  document.getElementById('q01').innerHTML=`<table class="tbl"><thead>${row(['Period','Revenue $B','Operating CF $B','CF % Revenue','Verdict'],true)}</thead><tbody>
+  ${fins.map(f=>{
+    const rev=(f.income_statement??f)?.revenue_usd/1e9;
+    const cf=(f.cash_flow??f)?.operating_cf_usd/1e9;
+    const pct=rev>0?(cf/rev*100).toFixed(1):'0';
+    const bad=cf<0;
+    return row([
+      `<span style="color:var(--white)">${f.period?.label??''}</span>`,
+      rev.toFixed(1),
+      `<span style="color:${bad?'#FF6060':'var(--white)'}">${cf.toFixed(2)}</span>`,
+      `<span style="color:${bad?'#FF6060':parseFloat(pct)<3?'#FF8040':'var(--muted)'}">${pct}%</span>`,
+      bad?`<span style="color:#FF6060;font-size:.62rem">🔴 NEGATIVE CF</span>`:`<span style="color:var(--muted);font-size:.62rem">—</span>`
+    ]);
+  }).join('')}</tbody></table>`;
+
+  // Q02
+  document.getElementById('q02').innerHTML=`<table class="tbl"><thead>${row(['Period','Reported Debt $B','Hidden SPE $B','Hidden % Assets','Adj Equity $B'],true)}</thead><tbody>
+  ${fins.map(f=>{
+    const bs=f.balance_sheet??f;
+    const ltd=(bs?.long_term_debt_usd??0)/1e9;
+    const obs=(bs?.off_balance_sheet_debt_usd??0)/1e9;
+    const ta=(bs?.total_assets_usd??1)/1e9;
+    const eq=(bs?.equity_usd??((ta*1e9)-(bs?.total_liabilities_usd??0)))/1e9;
+    const pct=ta>0?(obs/ta*100).toFixed(1):'0';
+    const adjEq=(eq-obs).toFixed(1);
+    return row([
+      `<span style="color:var(--white)">${f.period?.label??''}</span>`,
+      ltd.toFixed(1),
+      `<span style="color:${obs>0?'#FF6060':'var(--muted)'}">${obs.toFixed(1)}</span>`,
+      `<span style="color:${parseFloat(pct)>10?'#FF6060':parseFloat(pct)>5?'#FF8040':'var(--muted)'}">${pct}%</span>`,
+      `<span style="color:${parseFloat(adjEq)<0?'#FF6060':'var(--muted)'}">${adjEq}</span>`
+    ]);
+  }).join('')}</tbody></table>`;
+
+  // Q18
+  document.getElementById('q18').innerHTML=`<table class="tbl"><thead>${row(['Period','Z Distress','M Manip','CF Neg','Hidden Debt','Signals 🔴'],true)}</thead><tbody>
+  ${fins.map(f=>{
+    const s=f.computed_scores??f;const cf=f.cash_flow??f;const bs=f.balance_sheet??f;
+    const zD=(s?.altman_zone??'')=='DISTRESS';
+    const mM=s?.beneish_manipulating??false;
+    const cfN=(cf?.operating_cf_usd??0)<0;
+    const hD=(bs?.off_balance_sheet_debt_usd??0)>0;
+    const count=[zD,mM,cfN,hD].filter(Boolean).length;
+    const t=v=>v?'<span style="color:#FF6060">✓</span>':'<span style="color:var(--muted2)">—</span>';
+    return row([
+      `<span style="color:var(--white)">${f.period?.label??''}</span>`,
+      t(zD),t(mM),t(cfN),t(hD),
+      `<span style="font-family:var(--mono);font-size:.8rem;font-weight:700;color:${count>=3?'#FF6060':count>=2?'#FF8040':'var(--muted)'}">${count}/4</span>`
+    ]);
+  }).join('')}</tbody></table>`;
+
+  // Q21
+  document.getElementById('q21').innerHTML=`<table class="tbl"><thead>${row(['Period','Revenue $B','EBIT $M','Op Margin %','Industry Avg','Verdict'],true)}</thead><tbody>
+  ${fins.map(f=>{
+    const is_=f.income_statement??f;
+    const rev=(is_?.revenue_usd??0)/1e9;
+    const ebit=(is_?.ebit_usd??0)/1e6;
+    const mgn=rev>0?(ebit/1000/rev*100).toFixed(2):'0';
+    const bad=parseFloat(mgn)<2;
+    return row([
+      `<span style="color:var(--white)">${f.period?.label??''}</span>`,
+      rev.toFixed(1),
+      ebit.toFixed(0),
+      `<span style="color:${bad?'#FF6060':'var(--muted)'}">${mgn}%</span>`,
+      `<span style="color:var(--muted)">8–12%</span>`,
+      bad?`<span style="color:#FF6060;font-size:.62rem">🔴 IMPOSSIBLE</span>`:`<span style="color:var(--muted);font-size:.62rem">OK</span>`
+    ]);
+  }).join('')}</tbody></table>`;
+}
+
+// ─── RUN ─────────────────────────────────────────────────────
+init().catch(console.error);
+</script>
+</body>
+</html>
