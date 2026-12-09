@@ -1,16 +1,107 @@
-# PROJECT ENRON
-## Corporate Collapse Early Warning System
-### MongoDB + C# .NET | Business Analytics Project
+# Project Enron: Corporate Collapse Early Warning System
+
+**C# / .NET, ML.NET, LightGBM, MongoDB**
+
+This project asks one question: **how well can public financial statements rank companies by accounting-fraud risk, when the test is honest?**
+
+It has two parts:
+
+1. **Validation (the main work).** A walk-forward, out-of-time test on the public Bao et al. (JAR 2020) panel: 146,045 firm-years, 1990-2014, 964 fraud firm-years labelled from SEC enforcement releases (AAERs). Everything is in C# under `validation/`.
+2. **Enron case-study demo (illustrative).** A MongoDB + ASP.NET Core API and dashboard built around one company. It is a demonstration of the engine on seeded data. **It is not evidence that the method works**; one famous case cannot show that. See "Part 2" below.
+
+Full plan, every result and every caveat: [`docs/RESEARCH.md`](docs/RESEARCH.md). Plain-English explanation and glossary: [`docs/PROJECT_EXPLAINED.md`](docs/PROJECT_EXPLAINED.md).
 
 ---
 
-## What This Project Does
+## Headline result
 
-A MongoDB-powered intelligence platform that detects financial fraud and corporate
-governance failure years before collapse — validated against Enron Corporation (2001).
+Test years 2003-2014: **373 fraud firm-years among 68,230 firm-years** (base rate 0.55%, about 1 in 180). Each model is trained only on years up to the test year minus 2, so it never sees the future. Training labels of cases that are also frauds in the test year are blanked (serial-fraud fix). Each year, firms are ranked by score and the top 1% and top 5% are checked for known frauds.
 
-The system would have flagged Enron as HIGH RISK in 1997 and CRITICAL in 2000,
-giving investors 4+ years of warning before the $74 billion collapse in December 2001.
+| Method | Frauds in top 1% | 95% interval | Frauds in top 5% | 95% interval |
+|---|---|---|---|---|
+| Random picking | 1% | n/a | 5% | n/a |
+| Altman Z (as designed) | 0 | n/a | 1 (0.3%) | n/a |
+| Beneish M-score (approximate) | 5 (1.3%) | n/a | 26 (7.0%) | n/a |
+| Size only: largest total assets first | 6 (1.6%) | see below | 30 (8.0%) | see below |
+| Size only: largest sales first | 10 (2.7%) | see below | 34 (9.1%) | see below |
+| Logistic regression, 14 ratios | 12 (3.2%) | 1.4-5.9% | 42 (11.3%) | 7.2-15.5% |
+| LightGBM, 28 raw items + 14 ratios | 15 (4.0%) | 1.7-7.3% | 46 (12.3%) | 8.3-17.0% |
+| LightGBM + 58 trajectory features | 16 (4.3%) | 1.8-7.1% | 51 (13.7%) | 9.4-18.5% |
+| Rank-average of logistic and LightGBM | 8 (2.1%) | 0.8-3.7% | 47 (12.6%) | 8.3-17.2% |
+
+Intervals come from a firm-level bootstrap (whole firms resampled by gvkey, 1,000 resamples). The Altman, M-score and size-only rows come from separate programs; the size rows are compared with the models by paired intervals (see the third bullet below) and the Altman and M-score rows have no intervals; the M-score is an approximation (see limits).
+
+**What this shows**
+
+- The learned models beat random at the top 5% (interval lower bounds 7.2-9.4% against 5%). At the top 1% the lower bounds (1.4-1.8%) only just clear 1%, so evidence of skill at the very top is thin.
+- No learned model is demonstrably better than another. Every paired interval includes zero. Trajectory features and the ensemble show **no demonstrated gain**; the ensemble probably hurts the very top. Training on only the latest 8 years instead of all earlier years did not help either (paired intervals include zero, point estimates lower).
+- **Size alone gets about half of the way.** Ranking firms by total assets or by sales, largest first, catches 33% and 32% of frauds in the top 20% of firms (random 20%; models 39-43%) and 8-9% in the top 5% (models 11-12%). In point estimates both models are above both size rules up to the top 30%, but in 22 of 24 paired comparisons the 95% interval includes zero, so **no gain beyond size is demonstrated.** The two exceptions are isolated cells (LightGBM against assets at the top 10%, against sales at the top 20%). Ranking by assets is no better than random at the very top 1%.
+- The classic scores do not work for this task. Altman Z ranks below random (bankruptcy distress is not fraud). The approximate M-score is not distinguishable from random.
+- **The evaluation protocol matters more than the model.** With a random split instead of walk-forward, LightGBM looks 3-4 times better at the top 1% and about 3 times better at the top 5% (AUC 0.71 to about 0.82), because the same firms appear on both sides. The simple logistic model barely changes.
+- Plain reading: the model is a graded screen, not a switch. The labelled fraud rate is about 2.2% in the top 1% (4 times the base rate), about 1.1% across the next 19% (2 times), near average in the middle, and about 0.05-0.08% in the bottom 20% (one tenth of the base rate). The bottom band is mostly very small firms with almost no sales (median assets about $7M), and labelled fraud rises with firm size (0.22% in the smallest third of firms, 0.93% in the largest), so part of the score is a size effect. Ranking by size alone reproduces roughly half (about 40-70%) of the models' lift over random at the top 5% and top 20%.
+
+## Is acting on it worth it?
+
+A review costs c; a missed fraud costs L. The value of reviewing the top q% is `hits x (L/c) - firms reviewed`, in units of c. Because only about 1 in 100 flagged firms is a labelled fraud:
+
+- Below L/c of about 45-90, reviewing nobody beats the model (the top 1% breaks even at about 46, the top 20% at about 90).
+- From about 45 up to about 1,240, a top slice beats both "review nobody" and "review everyone", and the best slice widens as L/c rises. At L/c 200 the value is flat from the top 30% to the top 50% (about +350 to +374 per 1,000 firm-years against +93 for everyone).
+- Reviewing everyone is best only above about 1,240 (LightGBM; about 1,950 for logistic), because the bottom 20% of firms holds only 11 of 373 labelled frauds. These cutoffs are picked in hindsight on the same years.
+- Correction: an earlier version of this README said reviewing everyone is as good or better above L/c 255. That compared only against a top-20% policy; skipping just the bottom slice keeps winning well beyond that.
+- Cutoffs are not constants. The labelled base rate fell from 0.74% (2003-2008) to 0.34% (2009-2014), and a cutoff fixed on the earlier period lost money in the later one. Cutoffs must be re-set every year.
+
+## Label bias
+
+An unlabelled firm is "not caught", not "clean". If only a fraction d of true frauds is ever labelled, the useful window moves down by about 1.5 to 4 times for d between 0.5 and 0.25 (for the top-20% policy, from 85-255 to roughly 21-128, depending on whether detection depends on the score). This is a sensitivity analysis, not a correction. Removing half or three quarters of the training frauds did not produce a clear loss (fifteen of sixteen paired intervals include zero).
+
+## Limits (read before quoting any number)
+
+- Labels are SEC enforcement actions: they cover caught fraud only, in US-listed companies, 1990-2014.
+- The 373 test frauds come from fewer cases (one case spans several years), and labels for 2012-2014 are sparse because enforcement lags.
+- Hit counts are small. A difference of a few hits is noise: the same intended settings gave 13/50 in one program and 15/46 in another. Only the single-program table above is quoted.
+- Intervals cover test-sample uncertainty only, not retraining variance.
+- The M-score here is approximate (SGAI missing, gross PP&E, balance-sheet accruals; about 24% of firm-years unscorable).
+- Firm size is a confound: labelled fraud is about four times as common among the largest third of firms as among the smallest, and the model's top tier is rich in large firms. The model still beats the middle tier inside every size group, but on thin cells, and its advantage over a size-only rule is not statistically demonstrated.
+- Not a fraud probability and not an accusation. Precision in the top 1% is about 1.7-2.2%: most flagged firms are not labelled frauds.
+- No text, insider-trading or 8-K signals: the panel has no free link to SEC filings. Only financial-statement signals are used.
+
+## Reproduce
+
+Needs the .NET SDK and the panel CSV from [JarFraud/FraudDetection](https://github.com/JarFraud/FraudDetection) (`data_FraudDetection_JAR2020.csv`). Each program has the CSV path as a constant at the top of `Program.cs`; edit it, then run `dotnet run` in the folder.
+
+| Folder | What it does |
+|---|---|
+| `validation/Validation` | Approximate Beneish M-score baseline |
+| `validation/ModelBaseline` | Logistic regression, Bao protocol |
+| `validation/ModelLgbm` | LightGBM, with and without the serial-fraud fix |
+| `validation/ModelPhaseB` | Trajectory features, ensemble, bootstrap (the headline table) |
+| `validation/ModelExtras` | Altman Z, random-split inflation |
+| `validation/ModelDecision` | Break-even L/c, split-sample check |
+| `validation/ModelLabelBias` | Hidden-fraud sensitivity, label learning curve |
+| `validation/ModelRolling` | Expanding versus 8-year rolling training window |
+| `validation/ModelTail` | Is the quiet bottom 20% a size effect? Fraud rate by size and score tier |
+| `validation/ModelSize` | Size-only baseline (rank by assets or sales) with paired intervals against the models |
+| `validation/ModelExport` | Re-runs the two retained models and writes `results.json` for the dashboard; checks it reproduces the headline table |
+
+## Dashboard on the validated results
+
+`dashboard/EnronDashboard` is a small ASP.NET Core app with three screens: validated results with intervals, a decision calculator (enter L/c; "review nobody" is a valid answer; optional label-bias assumption), and a backtest by year listing the flagged firms. Every number is read from `results.json`, which `validation/ModelExport` writes; there is no demo or fallback data, and the page warns if the export does not reproduce the headline table.
+
+```
+cd validation/ModelExport      && dotnet run     # writes dashboard/EnronDashboard/data/results.json
+cd dashboard/EnronDashboard    && dotnet run     # open http://localhost:5100
+```
+
+## Not done yet
+
+- Dashboard (below): code written, not yet run on real output.
+- India extension (needs enough labelled cases) and an automated statement-extraction agent are future work, not started.
+
+---
+
+# Part 2: Enron case-study demo (illustrative)
+
+The rest of this file documents the MongoDB + .NET demo. Its data is seeded for one company, its composite-score weights were set by hand, and it has **not** been tested on the panel above. Treat the "alert timeline" as an illustration of how the engine would present a case, not as proof it would have given early warning in general.
 
 ---
 
@@ -207,7 +298,7 @@ Regulatory Pressure × 25%  (investigation count + severity)
 
 ---
 
-## Enron Alert Timeline
+## Enron Alert Timeline (illustrative, seeded data)
 
 | Period | Score | Level | Key Signal |
 |--------|-------|-------|-----------|

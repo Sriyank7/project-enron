@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Enron: validated fraud-screening results</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #ffffff;
+    --surface-2: #f6f6f6;
+    --line: #e3e3e3;
+    --grid: #ececec;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --warn-bg: #fff6e0;
+    --focus: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-1: #191919;
+      --surface-2: #232323;
+      --line: #333333;
+      --grid: #2a2a2a;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --warn-bg: #3a2f10;
+      --focus: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-1); color: var(--text-primary);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 8px; }
+  h3 { font-size: 14px; margin: 0 0 6px; }
+  p { margin: 6px 0; }
+  .sub { color: var(--text-secondary); margin: 0 0 14px; max-width: 820px; }
+  .muted { color: var(--text-secondary); }
+  .small { font-size: 13px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 16px 0 18px; }
+  .tabs button { background: none; border: 0; padding: 10px 14px; font: inherit; color: var(--text-secondary);
+                 cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+  button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 8px 0 4px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--surface-2); }
+  .tile .label { color: var(--text-secondary); font-size: 13px; }
+  .tile .value { font-size: 24px; font-weight: 600; }
+  .tile .note { color: var(--text-secondary); font-size: 12px; }
+  .banner { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin: 10px 0; }
+  .banner.warn { background: var(--warn-bg); }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.dim td { color: var(--text-secondary); }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; margin: 6px 0 12px; }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-secondary); }
+  .controls input[type=number] { width: 120px; }
+  .controls select { width: 190px; }
+  .controls input[type=number], .controls select { font: inherit; padding: 6px 8px; border: 1px solid var(--line);
+       border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+  .controls input[type=range] { width: 200px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { background: var(--surface-1); color: var(--text-primary); border: 0; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+  .linkbtn { background: none; border: 0; color: var(--text-secondary); text-decoration: underline; font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; margin: 4px 0 2px; }
+  .legend span::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 2px solid currentColor; vertical-align: middle; margin-right: 6px; }
+  .legend .k1::before { border-color: var(--series-1); } .legend .k2::before { border-color: var(--series-2); }
+  .legend .kr::before { border-color: var(--text-secondary); }
+  .legend span { color: var(--text-primary); }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--text-secondary); font: 12px system-ui, sans-serif; }
+  svg .grid { stroke: var(--grid); stroke-width: 1; }
+  svg .axis { stroke: var(--line); stroke-width: 1; }
+  svg .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  svg .s1 { stroke: var(--series-1); } svg .s2 { stroke: var(--series-2); } svg .sr { stroke: var(--text-secondary); }
+  svg .f1 { fill: var(--series-1); } svg .f2 { fill: var(--series-2); }
+  svg .ring { stroke: var(--surface-1); stroke-width: 2; }
+  svg .cross { stroke: var(--text-secondary); stroke-width: 1; }
+  svg .bar:hover, svg .bar:focus { opacity: .75; }
+  svg .lbl { fill: var(--text-primary); }
+  .verdict { font-size: 17px; font-weight: 600; margin: 4px 0 6px; }
+  .tag { display: inline-block; font-size: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .scroll { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+         border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 2px 10px rgba(0,0,0,.18);
+         display: none; max-width: 280px; }
+  #tip .tt { color: var(--text-secondary); margin-bottom: 4px; }
+  #tip .row { display: flex; gap: 8px; align-items: baseline; }
+  #tip .key { display: inline-block; width: 12px; border-top: 2px solid; align-self: center; }
+  #tip .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  details { margin: 8px 0; } summary { cursor: pointer; }
+  dl { margin: 6px 0; } dt { font-weight: 600; margin-top: 8px; } dd { margin: 0 0 0 0; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Project Enron: validated fraud-screening results</h1>
+  <p class="sub">How well do public financial statements rank US companies by accounting-fraud risk when the test is honest (trained only on the past, scored on years it never saw)? Every number below is read from <code>results.json</code>, written by <code>validation/ModelExport</code>. There is no demo data.</p>
+  <div id="status"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="view"></div>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+// ---------- tiny DOM helpers (all text goes through textContent / createTextNode) ----------
+const SVGNS = "http://www.w3.org/2000/svg";
+function h(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  append(e, kids);
+  return e;
+}
+function sv(tag, attrs = {}, ...kids) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) { if (v != null && v !== false) e.setAttribute(k, v); }
+  append(e, kids);
+  return e;
+}
+function append(e, kids) {
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+}
+const fmtInt = n => Math.round(n).toLocaleString("en-US");
+const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+const signed = (x, d = 1) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d);
+function pctile(sorted, q) {
+  const p = q * (sorted.length - 1), lo = Math.floor(p), hi = Math.ceil(p);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (p - lo);
+}
+function niceTicks(lo, hi, n = 5) {
+  if (hi === lo) { hi = lo + 1; }
+  const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || mag * 10;
+  const start = Math.floor(lo / step) * step, out = [];
+  for (let v = start; v <= hi + step * 0.5; v += step) out.push(Math.abs(v) < 1e-9 ? 0 : v);
+  return out;
+}
+
+// ---------- tooltip ----------
+const tip = document.getElementById("tip");
+function showTip(evt, title, rows) {
+  tip.replaceChildren(h("div", { class: "tt" }, title),
+    ...rows.map(r => h("div", { class: "row" },
+      r.color ? h("span", { class: "key", style: "border-color:" + r.color }) : null,
+      h("span", { class: "val" }, r.value), h("span", { class: "muted" }, r.label))));
+  tip.style.display = "block";
+  const pad = 14, w = tip.offsetWidth, hgt = tip.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + w > window.innerWidth - 8) x = evt.clientX - w - pad;
+  if (y + hgt > window.innerHeight - 8) y = evt.clientY - hgt - pad;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function focusPoint(el) { const r = el.getBoundingClientRect(); return { clientX: r.left + r.width / 2, clientY: r.top }; }
+
+// ---------- data ----------
+let D = null, EV = null;
+const PERIODS = {
+  all:   { label: "2003-2014", years: [2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014] },
+  early: { label: "2003-2008", years: [2003, 2004, 2005, 2006, 2007, 2008] },
+  late:  { label: "2009-2014", years: [2009, 2010, 2011, 2012, 2013, 2014] },
+};
+const modelById = id => D.models.find(m => m.id === id);
+const yearRec = y => D.years.find(r => r.year === y);
+const qIndex = q => D.qs.indexOf(q);
+const MODEL_COLOR = { logit14: "var(--series-1)", lgbmB: "var(--series-2)" };
+const MODEL_CLS = { logit14: "s1", lgbmB: "s2" };
+
+function pooled(mid, years) {
+  const m = modelById(mid), len = D.qs.length;
+  const H = new Array(len).fill(0), R = new Array(len).fill(0);
+  let n = 0, fr = 0;
+  for (const y of years) {
+    const yr = yearRec(y), c = m.curves[String(y)];
+    n += yr.n; fr += yr.frauds;
+    for (let i = 0; i < len; i++) { H[i] += c[i]; R[i] += yr.reviewed[i]; }
+  }
+  return { H, R, n, fr };
+}
+// Label-bias adjustment. d = share of true frauds ever labelled.
+// A: detection independent of score (true hits = observed / d). B: hidden frauds spread evenly (model blind to them).
+function adjHits(H, R, n, fr, d, cs) {
+  if (d >= 0.999) return H;
+  return cs === "A" ? H / d : H + (fr / n) * (1 / d - 1) * R;
+}
+const valuePer1000 = (Hadj, R, n, lc) => ((Hadj * lc - R) / n) * 1000;
+
+// ---------- generic SVG line chart ----------
+function lineChart(o) {
+  const W = 760, Ht = o.height || 360, m = { l: 58, r: o.rm || 20, t: 14, b: 44 };
+  const iw = W - m.l - m.r, ih = Ht - m.t - m.b;
+  const X = v => m.l + ((v - o.x[0]) / (o.x[1] - o.x[0])) * iw;
+  const Y = v => m.t + ih - ((v - o.y[0]) / (o.y[1] - o.y[0])) * ih;
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": o.aria });
+  for (const t of o.yTicks) {
+    svg.append(sv("line", { class: "grid", x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t) }),
+               sv("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end" }, o.yFmt(t)));
+  }
+  for (const t of o.xTicks) {
+    svg.append(sv("line", { class: "axis", x1: X(t), x2: X(t), y1: m.t + ih, y2: m.t + ih + 4 }),
+               sv("text", { x: X(t), y: m.t + ih + 18, "text-anchor": "middle" }, o.xFmt(t)));
+  }
+  svg.append(sv("line", { class: "axis", x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih }));
+  svg.append(sv("text", { x: m.l + iw / 2, y: Ht - 6, "text-anchor": "middle" }, o.xLabel));
+  svg.append(sv("text", { x: 14, y: m.t + ih / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${m.t + ih / 2})` }, o.yLabel));
+  for (const hl of o.hlines || []) {
+    svg.append(sv("line", { class: "axis", x1: m.l, x2: W - m.r, y1: Y(hl.y), y2: Y(hl.y), style: "stroke:var(--text-secondary)" }),
+               o.rm ? sv("text", { x: W - m.r + 6, y: Y(hl.y) + 4, class: "lbl" }, hl.label)
+                    : sv("text", { x: W - m.r - 4, y: Y(hl.y) - 5, "text-anchor": "end", class: "lbl" }, hl.label));
+  }
+  for (const b of o.bars || []) {
+    svg.append(sv("line", { class: "cross", x1: X(b.x), x2: X(b.x), y1: Y(b.lo), y2: Y(b.hi), style: `stroke:${o.barColor};stroke-width:2;opacity:.55` }),
+               sv("line", { x1: X(b.x) - 4, x2: X(b.x) + 4, y1: Y(b.lo), y2: Y(b.lo), style: `stroke:${o.barColor};stroke-width:2;opacity:.55` }),
+               sv("line", { x1: X(b.x) - 4, x2: X(b.x) + 4, y1: Y(b.hi), y2: Y(b.hi), style: `stroke:${o.barColor};stroke-width:2;opacity:.55` }));
+  }
+  for (const s of o.series) {
+    svg.append(sv("polyline", { class: `ln ${s.cls}`, points: s.pts.map(p => `${X(p[0])},${Y(p[1])}`).join(" ") }));
+  }
+  for (const mk of o.marks || []) {
+    let ty = Y(mk.y) + (mk.dy ?? -8);
+    if (mk.margin) { ty = Y(mk.y) + 4; for (const hl of o.hlines || []) if (Math.abs(ty - (Y(hl.y) + 4)) < 15) ty = Y(hl.y) + 4 + (mk.y >= hl.y ? -16 : 16); }
+    svg.append(sv("circle", { cx: X(mk.x), cy: Y(mk.y), r: 5, class: `${mk.fill} ring` }),
+               sv("text", { x: X(mk.x) + (mk.dx ?? 9), y: ty, class: "lbl", "text-anchor": mk.anchor || "start" }, mk.label));
+  }
+  const cross = sv("line", { class: "cross", y1: m.t, y2: m.t + ih, style: "display:none" });
+  const dots = o.series.map(s => s.nodot ? null : sv("circle", { r: 4, class: `${s.fill} ring`, style: "display:none" }));
+  svg.append(cross, ...dots.filter(Boolean));
+  const hit = sv("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", tabindex: 0, "aria-label": o.aria + " (use left and right arrow keys)" });
+  const move = (evt, idx) => {
+    const r = svg.getBoundingClientRect();
+    if (idx == null) {
+      const px = ((evt.clientX - r.left) / r.width) * W;
+      const xv = o.x[0] + ((px - m.l) / iw) * (o.x[1] - o.x[0]);
+      idx = 0; let bestD = Infinity;
+      o.xs.forEach((v, i) => { const dd = Math.abs(v - xv); if (dd < bestD) { bestD = dd; idx = i; } });
+    }
+    const xv = o.xs[idx];
+    cross.setAttribute("x1", X(xv)); cross.setAttribute("x2", X(xv)); cross.style.display = "";
+    o.series.forEach((s, k) => { if (s.nodot) return; const p = s.pts.find(q => q[0] === xv); if (p) { dots[k].setAttribute("cx", X(p[0])); dots[k].setAttribute("cy", Y(p[1])); dots[k].style.display = ""; } });
+    const t = o.tipAt(idx);
+    showTip(evt, t.title, t.rows);
+    return idx;
+  };
+  let cur = 0;
+  hit.addEventListener("pointermove", e => { cur = move(e); });
+  hit.addEventListener("pointerleave", () => { hideTip(); cross.style.display = "none"; dots.forEach(d => { if (d) d.style.display = "none"; }); });
+  hit.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") cur = Math.min(o.xs.length - 1, cur + 1);
+    else if (e.key === "ArrowLeft") cur = Math.max(0, cur - 1); else return;
+    e.preventDefault(); move(focusPoint(hit), cur);
+  });
+  hit.addEventListener("blur", () => { hideTip(); cross.style.display = "none"; dots.forEach(d => { if (d) d.style.display = "none"; }); });
+  svg.append(hit);
+  return svg;
+}
+
+function simpleTable(headers, rows, numCols = []) {
+  return h("div", { class: "tablewrap" }, h("table", {},
+    h("thead", {}, h("tr", {}, headers.map((x, i) => h("th", { class: numCols.includes(i) ? "num" : "" }, x)))),
+    h("tbody", {}, rows.map(r => h("tr", { class: r.dim ? "dim" : "" }, r.cells.map((c, i) => h("td", { class: numCols.includes(i) ? "num" : "" }, c)))))));
+}
+
+// ======================================================================================
+// TAB 1: validated results
+// ======================================================================================
+function viewResults() {
+  const root = h("div");
+  const ys = PERIODS.all.years;
+  const fi1 = qIndex(1), fi5 = qIndex(5);
+  const rev = (i) => ys.reduce((a, y) => a + yearRec(y).reviewed[i], 0);
+
+  root.append(h("div", { class: "tiles" },
+    h("div", { class: "tile" }, h("div", { class: "label" }, "Firm-years tested"), h("div", { class: "value" }, fmtInt(D.meta.firmYears)), h("div", { class: "note" }, "Test years 2003-2014")),
+    h("div", { class: "tile" }, h("div", { class: "label" }, "SEC-labelled frauds in test years"), h("div", { class: "value" }, fmtInt(D.meta.frauds)), h("div", { class: "note" }, "Fewer distinct cases: one case spans several years")),
+    h("div", { class: "tile" }, h("div", { class: "label" }, "Base rate"), h("div", { class: "value" }, pct(D.meta.baseRate, 2)), h("div", { class: "note" }, `about 1 in ${Math.round(1 / D.meta.baseRate)} firm-years`))));
+
+  root.append(h("h2", {}, "How the models did"));
+  root.append(h("p", { class: "muted" }, "Each year, firms are ranked by score and the top 1% and top 5% are checked against SEC-labelled frauds. Picking firms at random would catch 1% and 5% of frauds."));
+  const rows = [{ cells: ["Random picking", "1% (expected)", "0.55% (the base rate)", "5% (expected)", "0.55% (the base rate)"] }];
+  for (const m of D.models) {
+    const hd = m.headline;
+    rows.push({ cells: [m.label,
+      `${hd.hits1} of ${hd.frauds} (${pct(hd.hits1 / hd.frauds)}); 95% interval ${pct(hd.lo1)}-${pct(hd.hi1)}`, pct(hd.hits1 / rev(fi1), 2),
+      `${hd.hits5} of ${hd.frauds} (${pct(hd.hits5 / hd.frauds)}); 95% interval ${pct(hd.lo5)}-${pct(hd.hi5)}`, pct(hd.hits5 / rev(fi5), 2)] });
+  }
+  root.append(h("div", { class: "card" }, simpleTable(["Method", "Top 1%: frauds caught", "Top 1%: precision", "Top 5%: frauds caught", "Top 5%: precision"], rows)));
+  root.append(h("p", { class: "small muted" }, "Precision = share of flagged firm-years that are labelled frauds. Intervals come from resampling whole firms (", fmtInt(D.meta.bootstrap.resamples), " resamples) and cover test-sample uncertainty only. The two models are not statistically separable from each other."));
+
+  // capture curve
+  root.append(h("h2", {}, "Share of frauds caught as more firms are reviewed"));
+  const holder = h("div");
+  const state = { zoom: false, table: false };
+  const draw = () => {
+    const xmax = state.zoom ? 30 : 100;
+    const mk = id => {
+      const P = pooled(id, ys);
+      return { id, pts: [[0, 0]].concat(D.qs.map((q, i) => [q, P.H[i] / P.fr]).filter(p => p[0] <= xmax)), P };
+    };
+    const a = mk("logit14"), b = mk("lgbmB");
+    const xs = [0].concat(D.qs.filter(q => q <= xmax));
+    const ymax = state.zoom ? Math.max(0.5, ...a.pts.map(p => p[1]), ...b.pts.map(p => p[1])) : 1;
+    const yTop = state.zoom ? Math.ceil(ymax * 10) / 10 : 1;
+    const svg = lineChart({
+      aria: "Cumulative share of frauds caught versus share of firms reviewed",
+      x: [0, xmax], y: [0, yTop], xs,
+      xTicks: state.zoom ? [0, 5, 10, 15, 20, 25, 30] : [0, 20, 40, 60, 80, 100],
+      yTicks: niceTicks(0, yTop, 5).filter(t => t <= yTop + 1e-9),
+      xFmt: v => v + "%", yFmt: v => Math.round(v * 100) + "%",
+      xLabel: "Share of firms reviewed each year, highest score first", yLabel: "Share of frauds caught",
+      series: [
+        { cls: "s1", fill: "f1", pts: a.pts },
+        { cls: "s2", fill: "f2", pts: b.pts },
+        { cls: "sr", fill: "f1", nodot: true, pts: [[0, 0], [xmax, xmax / 100]] },
+      ],
+      tipAt: i => {
+        const x = xs[i], pa = a.pts[i], pb = b.pts[i];
+        return { title: `Review the top ${x}% of firms each year`, rows: [
+          { color: "var(--series-1)", value: pct(pa[1]), label: "Logistic" },
+          { color: "var(--series-2)", value: pct(pb[1]), label: "LightGBM" },
+          { color: "var(--text-secondary)", value: x + "%", label: "Random picking" }] };
+      },
+    });
+    const legend = h("div", { class: "legend" }, h("span", { class: "k1" }, "Logistic regression, 14 ratios"), h("span", { class: "k2" }, "LightGBM, 28 raw items + 14 ratios"), h("span", { class: "kr" }, "Random picking"));
+    const ctl = h("div", {}, h("button", { class: "linkbtn", onclick: () => { state.zoom = !state.zoom; draw(); } }, state.zoom ? "Show full range" : "Zoom to the first 30%"), " ",
+      h("button", { class: "linkbtn", onclick: () => { state.table = !state.table; draw(); } }, state.table ? "Hide table view" : "Show table view"));
+    const kids = [legend, svg, ctl];
+    if (state.table) {
+      const qsShow = [1, 2, 5, 10, 20, 30, 50, 80, 100];
+      const pa = pooled("logit14", ys), pb = pooled("lgbmB", ys);
+      kids.push(simpleTable(["Firms reviewed each year", "Logistic: frauds caught", "LightGBM: frauds caught", "Random (expected)"],
+        qsShow.map(q => { const i = qIndex(q); return { cells: [q + "%", pct(pa.H[i] / pa.fr), pct(pb.H[i] / pb.fr), q + "%"] }; }), [1, 2, 3]));
+    }
+    holder.replaceChildren(...kids);
+  };
+  draw();
+  root.append(h("div", { class: "card" }, holder));
+  root.append(bandBlock(ys));
+  for (const c of EV.cards || []) root.append(evCard(c));
+
+  // other methods (from evidence.json)
+  root.append(h("h2", {}, "Other methods and checks"));
+  root.append(h("p", { class: "muted" }, "Copied from docs/RESEARCH.md, not recomputed by this page. Source named in each row."));
+  root.append(h("div", { class: "card" }, simpleTable(["Method", "Top 1%", "Top 5%", "95% interval (top 1% / top 5%)", "Verdict", "Source"],
+    EV.otherMethods.map(r => ({ cells: [r.method, r.top1, r.top5, r.interval, r.verdict, r.source] })))));
+  root.append(evCard(EV.randomSplit));
+  root.append(evCard(EV.labelBias));
+  root.append(h("div", { class: "card" }, h("h3", {}, "Limits"), h("ul", {}, EV.limits.map(l => h("li", {}, l)))));
+  root.append(termsBlock());
+  return root;
+}
+
+function evCard(c) {
+  return h("div", { class: "card" }, h("h3", {}, c.title), simpleTable(c.columns, c.rows.map(r => ({ cells: r }))),
+    h("p", { class: "small" }, c.reading), h("p", { class: "small muted" }, "Source: " + c.source));
+}
+
+function bandBlock(ys) {
+  const bands = [[0, 1], [1, 5], [5, 10], [10, 20], [20, 50], [50, 80], [80, 100]];
+  const base = D.meta.baseRate;
+  const rate = (id, a, b) => {
+    const P = pooled(id, ys), ia = a === 0 ? null : qIndex(a), ib = qIndex(b);
+    const dh = P.H[ib] - (ia == null ? 0 : P.H[ia]), dr = P.R[ib] - (ia == null ? 0 : P.R[ia]);
+    return { dh, dr, r: dh / dr };
+  };
+  const rows = bands.map(([a, b]) => {
+    const L = rate("logit14", a, b), G = rate("lgbmB", a, b);
+    const cell = x => `${pct(x.r, 2)} (${(x.r / base).toFixed(1)}\u00D7)`;
+    return { cells: [a === 0 ? `Top ${b}%` : `${a}-${b}%`, fmtInt(G.dr), cell(L), cell(G), G.dh ? "about " + fmtInt(1 / G.r) : "never"] };
+  });
+  return h("div", { class: "card" },
+    h("h3", {}, "Labelled fraud rate by score band (2003-2014)"),
+    h("p", { class: "small muted" }, "Each row is only the firms inside that band, not cumulative. In brackets: the rate as a multiple of the base rate. The last column is the L/c at which reviewing that band alone just breaks even (1 \u00F7 the rate), using LightGBM."),
+    simpleTable(["Score band", "Firm-years", "Logistic: fraud rate", "LightGBM: fraud rate", "Break-even L/c (LightGBM)"], rows, [1, 2, 3, 4]),
+    h("p", {}, "Reading it: the ranking is a gradient, not a switch. The top 1% is about 3-4 times the base rate, the next 19% about 2 times, the middle is near average, and the bottom 20% holds only a few percent of frauds (about one tenth of the base rate)."),
+    h("p", { class: "small muted" }, "Caution on the bottom band: it is mostly very small firms with almost no sales (see the size check below), which the SEC may rarely pursue as well as firms that rarely commit fraud. Part of what the score captures is size."));
+}
+
+function termsBlock() {
+  return h("details", { class: "card" }, h("summary", {}, "Plain-English terms"),
+    h("dl", {},
+      h("dt", {}, "AAER"), h("dd", {}, "Accounting and Auditing Enforcement Release: a public SEC notice about accounting misconduct. A firm-year named in one is labelled fraud here. Everything else is labelled clean, which really means \"not caught\"."),
+      h("dt", {}, "Firm-year"), h("dd", {}, "One company in one year: one row of data."),
+      h("dt", {}, "Walk-forward test"), h("dd", {}, "To score 2008, train only on years up to 2006 (a two-year gap, because labels lag enforcement). Never use the future."),
+      h("dt", {}, "Top 1% capture"), h("dd", {}, "Rank all firms in a year, take the top 1%, and ask what share of that year's labelled frauds is inside."),
+      h("dt", {}, "Precision"), h("dd", {}, "Of the firms flagged, the share that are labelled frauds."),
+      h("dt", {}, "L/c"), h("dd", {}, "The cost of missing one fraud, measured in units of the cost of one review. If a review costs 1 and a missed fraud costs 100, L/c is 100."),
+      h("dt", {}, "Label bias (d)"), h("dd", {}, "The share of true frauds that ever get labelled. If many are never caught, the labelled data understates how often flags are right.")));
+}
+
+// ======================================================================================
+// TAB 2: decision calculator
+// ======================================================================================
+function viewCalc() {
+  const S = { model: "lgbmB", period: "all", lc: 200, d: 1, cs: "A" };
+  const root = h("div");
+  root.append(h("p", { class: "sub" }, "Reviewing a flagged firm costs c. Missing a fraud costs L. Enter how many reviews one missed fraud is worth (L/c) and see which policy pays on the test years: review nobody, review the model's top slice, or review everyone. Not reviewing anyone is a valid answer."));
+  const out = h("div");
+
+  const lcNum = h("input", { type: "number", min: 1, max: 5000, step: 1, value: S.lc });
+  const lcRange = h("input", { type: "range", min: 10, max: 500, step: 5, value: S.lc, "aria-label": "L/c slider" });
+  const setLc = v => { v = Math.max(1, Math.min(5000, Number(v) || 1)); S.lc = v; lcNum.value = v; lcRange.value = Math.min(500, Math.max(10, v)); update(); };
+  lcNum.addEventListener("input", () => setLc(lcNum.value));
+  lcRange.addEventListener("input", () => setLc(lcRange.value));
+  const seg = (items, key, onChange) => {
+    const box = h("div", { class: "seg", role: "group" });
+    const btns = items.map(([val, text]) => h("button", { type: "button", "aria-pressed": String(S[key] === val), onclick: () => { S[key] = val; btns.forEach((b, i) => b.setAttribute("aria-pressed", String(items[i][0] === val))); onChange?.(); update(); } }, text));
+    box.append(...btns); return box;
+  };
+  const dSel = h("select", { "aria-label": "Share of true frauds ever labelled" }, [[1, "1.00 (labels complete)"], [0.5, "0.50"], [0.33, "0.33"], [0.25, "0.25"]].map(([v, t]) => h("option", { value: v }, t)));
+  dSel.addEventListener("change", () => { S.d = Number(dSel.value); csWrap.style.opacity = S.d < 1 ? 1 : .45; update(); });
+  const csSeg = seg([["A", "A: detection ignores score"], ["B", "B: model blind to hidden"]], "cs");
+  const csWrap = h("label", {}, "Hidden-fraud assumption", csSeg); csWrap.style.opacity = .45;
+
+  root.append(h("div", { class: "controls" },
+    h("label", {}, "L/c (missed fraud ÷ one review)", lcNum),
+    h("label", {}, " ", lcRange),
+    h("label", {}, "Model", seg(D.models.map(m => [m.id, m.id === "logit14" ? "Logistic" : "LightGBM"]), "model")),
+    h("label", {}, "Years used", seg(Object.entries(PERIODS).map(([k, v]) => [k, v.label]), "period")),
+    h("label", {}, "Share of true frauds ever labelled (d)", dSel), csWrap));
+  root.append(out);
+
+  function update() {
+    hideTip();
+    const P = pooled(S.model, PERIODS[S.period].years), nq = D.qs.length, lc = S.lc;
+    const Hadj = P.H.map((hv, i) => adjHits(hv, P.R[i], P.n, P.fr, S.d, S.cs));
+    const vals = P.R.map((r, i) => valuePer1000(Hadj[i], r, P.n, lc));
+    const cidx = D.bootQs.map(q => qIndex(q));            // fixed cutoff grid: limits hindsight over-fitting of the cutoff
+    let best = cidx[0]; for (const i of cidx) if (vals[i] > vals[best]) best = i;
+    const last = nq - 1, bestQ = D.qs[best], bestV = vals[best];
+    const nearBest = bestV > 0 ? cidx.filter(i => vals[i] >= 0.9 * bestV).map(i => D.qs[i]) : [];
+    const full = S.period === "all";
+    const lcLabel = fmtInt(lc);
+
+    // bootstrap (2003-2014 only)
+    const coarse = D.bootQs.map((q, ci) => ({ q, ci, fi: qIndex(q) }));
+    const bootVal = ci => D.boot.rev.map((rv, b) => {
+      const T = D.boot.tot[b], F = D.boot.fr[b], H = modelById(S.model).bootHits[b][ci];
+      return valuePer1000(adjHits(H, rv[ci], T, F, S.d, S.cs), rv[ci], T, lc);
+    });
+    let bands = [], bootCache = {};
+    if (full) for (const c of coarse) { const v = bootVal(c.ci); bootCache[c.q] = v; const s = v.slice().sort((x, y) => x - y); bands.push({ x: c.q, lo: pctile(s, .025), hi: pctile(s, .975) }); }
+
+    // verdict
+    let verdict, detail = [];
+    const everyoneV = vals[last];
+    if (bestV <= 0) {
+      verdict = "Review nobody.";
+      detail.push(`At L/c = ${lcLabel} no cutoff pays on ${PERIODS[S.period].label}. The best slice (top ${bestQ}%) is worth ${signed(bestV, 1)} per 1,000 firm-years, in units of review cost.`);
+    } else if (best === last) {
+      verdict = "Review everyone. The model adds nothing at this L/c.";
+      detail.push(`Reviewing every firm is worth ${signed(everyoneV, 1)} per 1,000 firm-years; no smaller slice does better.`);
+    } else {
+      verdict = `Review the top ${bestQ}% of firms each year.`;
+      detail.push(`Point estimate ${signed(bestV, 1)} per 1,000 firm-years, against ${signed(everyoneV, 1)} for reviewing everyone and 0 for reviewing nobody. The ${bestQ}% was picked in hindsight from these same years.`);
+      if (nearBest.length > 1) detail.push(`The best value is flat: top ${Math.min(...nearBest)}% to top ${Math.max(...nearBest)}% are all within 10% of it, so the exact cutoff matters less than the policy.`);
+      if (full) {
+        const near = coarse.reduce((a, c) => Math.abs(c.q - bestQ) < Math.abs(a.q - bestQ) ? c : a);
+        const vq = bootCache[near.q], v100 = bootCache[100];
+        const beats = vq.filter((v, b) => v > Math.max(0, v100[b])).length / vq.length;
+        const sv_ = vq.slice().sort((x, y) => x - y);
+        const word = beats >= .95 ? "reliably better" : beats >= .8 ? "probably better but not certain" : "not reliably better (close to a toss-up)";
+        detail.push(`Checked at the top ${near.q}% on the interval grid: value ${signed(pctile(sv_, .5), 1)} (95% interval ${signed(pctile(sv_, .025), 1)} to ${signed(pctile(sv_, .975), 1)}). It beats both alternatives in ${pct(beats, 0)} of ${fmtInt(vq.length)} firm resamples: ${word}.`);
+      } else detail.push("Intervals are shown only for 2003-2014. For a sub-period, treat the number as a single draw.");
+    }
+
+    // window scan at current settings, over the same fixed cutoff grid
+    const CAP = 5000, segs = []; let prev = null;
+    for (let L = 1; L <= CAP; L++) {
+      let bi = cidx[0], bv = -Infinity;
+      for (const i of cidx) { const v = Hadj[i] * L - P.R[i]; if (v > bv) { bv = v; bi = i; } }
+      const st = bv <= 0 ? "nobody" : bi === last ? "everyone" : "screen";
+      if (!prev || prev.st !== st) { prev = { st, from: L, to: L, qmin: D.qs[bi], qmax: D.qs[bi] }; segs.push(prev); }
+      else { prev.to = L; prev.qmin = Math.min(prev.qmin, D.qs[bi]); prev.qmax = Math.max(prev.qmax, D.qs[bi]); }
+    }
+    const nameOf = sg => sg.st === "nobody" ? "review nobody" : sg.st === "everyone" ? "review everyone" : `review a top slice (best slice ${sg.qmin}-${sg.qmax}% of firms)`;
+    const windowText = "Best policy as L/c rises, at these settings: " + segs.map(sg => `${nameOf(sg)} ${sg.to >= CAP ? "from L/c " + fmtInt(sg.from) + " (still true at " + fmtInt(CAP) + ", the largest value scanned)" : sg.from === 1 ? "below " + fmtInt(sg.to + 1) : "from " + fmtInt(sg.from) + " to " + fmtInt(sg.to)}`).join("; ") + ".";
+
+    // chart
+    const ymin = Math.min(0, ...vals, ...bands.map(b => b.lo)), ymax = Math.max(0, ...vals, ...bands.map(b => b.hi));
+    const pad = (ymax - ymin) * 0.06 || 1;
+    const yt = niceTicks(ymin - pad, ymax + pad, 5);
+    const xs = D.qs.slice();
+    const pts = [[0, 0]].concat(D.qs.map((q, i) => [q, vals[i]]));
+    const marks = [{ x: 100, y: everyoneV, label: "Everyone", fill: "f1", margin: true }];
+    if (bestV > 0 && best !== last) marks.push({ x: bestQ, y: bestV, label: `Best slice: top ${bestQ}%`, fill: "f2", dy: -10 });
+    const svg = lineChart({
+      aria: "Value of reviewing the top share of firms, per 1,000 firm-years", rm: 118,
+      x: [0, 100], y: [yt[0], yt[yt.length - 1]], xs: [0].concat(xs),
+      xTicks: [0, 20, 40, 60, 80, 100], yTicks: yt,
+      xFmt: v => v + "%", yFmt: v => (v > 0 ? "+" : "") + Math.round(v),
+      xLabel: "Share of firms reviewed each year, highest score first", yLabel: "Value per 1,000 firm-years (units of one review)",
+      hlines: [{ y: 0, label: "Nobody = 0" }],
+      series: [{ cls: MODEL_CLS[S.model], fill: S.model === "logit14" ? "f1" : "f2", pts }],
+      bars: bands, barColor: MODEL_COLOR[S.model], marks,
+      tipAt: i => {
+        const q = i === 0 ? 0 : D.qs[i - 1], k = i - 1;
+        if (i === 0) return { title: "Review nobody", rows: [{ value: "0", label: "value per 1,000 firm-years" }] };
+        const prec = P.R[k] ? P.H[k] / P.R[k] : 0;
+        return { title: `Review the top ${q}% each year`, rows: [
+          { color: MODEL_COLOR[S.model], value: signed(vals[k], 1), label: "value per 1,000 firm-years" },
+          { value: `${fmtInt(P.H[k])} of ${fmtInt(P.fr)}`, label: "labelled frauds caught" },
+          { value: pct(prec, 2), label: "precision (labelled)" }] };
+      },
+    });
+
+    // table
+    const trows = coarse.map(c => {
+      const i = c.fi, v = vals[i]; let cells;
+      const nm = c.q === 100 ? "Everyone (100%)" : `Top ${c.q}%`;
+      if (full) {
+        const arr = bootCache[c.q], s = arr.slice().sort((a, b) => a - b), v100 = bootCache[100];
+        const beats = arr.filter((x, b) => x > Math.max(0, v100[b])).length / arr.length;
+        cells = [nm, `${fmtInt(P.H[i])} of ${fmtInt(P.fr)}`, pct(P.H[i] / P.R[i], 2), signed(v, 1), `${signed(pctile(s, .025), 1)} to ${signed(pctile(s, .975), 1)}`, c.q === 100 ? "n/a" : pct(beats, 0)];
+      } else cells = [nm, `${fmtInt(P.H[i])} of ${fmtInt(P.fr)}`, pct(P.H[i] / P.R[i], 2), signed(v, 1), "not computed", "n/a"];
+      return { cells, dim: false };
+    });
+    const heads = ["Policy", "Frauds caught", "Precision", "Value per 1,000", "95% interval", "Beats nobody and everyone"];
+
+    out.replaceChildren(
+      h("div", { class: "card" },
+        h("div", { class: "verdict" }, verdict), detail.map(t => h("p", {}, t)),
+        h("p", { class: "small muted" }, windowText),
+        S.d < 1 ? h("p", { class: "small muted" }, `Label-bias case ${S.cs} with d = ${S.d}: hits are scaled up as if hidden frauds were also being found. This is a sensitivity assumption, not a correction.`) : null),
+      h("div", { class: "card" }, h("h3", {}, `${S.model === "logit14" ? "Logistic regression" : "LightGBM"}, years ${PERIODS[S.period].label}, L/c = ${lcLabel}`), svg,
+        h("p", { class: "small muted" }, full ? "Vertical bars: 95% interval from resampling whole firms, at the slice sizes in the table. Cutoffs drift: the labelled base rate fell from 0.74% (2003-2008) to 0.34% (2009-2014), so re-set the cutoff every year from your own data." : "Sub-period view, no intervals. Compare 2003-2008 with 2009-2014 to see how far a cutoff drifts.")),
+      h("div", { class: "card" }, simpleTable(heads, trows, [1, 2, 3, 4, 5]),
+        h("p", { class: "small muted" }, "Value = frauds caught × L/c − firms reviewed, per 1,000 firm-years. Precision and frauds caught are observed (labelled) values. Part of the ranking reflects firm size: a size-only rule reproduces roughly half of the lift, and no gain beyond size is demonstrated (see Validated results).")));
+  }
+  update();
+  return root;
+}
+
+// ======================================================================================
+// TAB 3: backtest by year
+// ======================================================================================
+function viewBacktest() {
+  const S = { model: "lgbmB", cutoff: 1, year: 2003 };
+  const root = h("div");
+  root.append(h("p", { class: "sub" }, "For each test year the model was trained only on earlier years, then every firm that year was ranked. This shows who landed in the flagged group and which labelled frauds it caught or ranked low. Flagged means ranked high, not accused."));
+  const out = h("div");
+  const seg = (items, key) => {
+    const box = h("div", { class: "seg", role: "group" });
+    const btns = items.map(([val, text]) => h("button", { type: "button", "aria-pressed": String(S[key] === val), onclick: () => { S[key] = val; btns.forEach((b, i) => b.setAttribute("aria-pressed", String(items[i][0] === val))); update(); } }, text));
+    box.append(...btns); return box;
+  };
+  root.append(h("div", { class: "controls" },
+    h("label", {}, "Model", seg(D.models.map(m => [m.id, m.id === "logit14" ? "Logistic" : "LightGBM"]), "model")),
+    h("label", {}, "Flagged group", seg([[1, "Top 1%"], [5, "Top 5%"]], "cutoff"))));
+  root.append(out);
+
+  function update() {
+    hideTip();
+    const m = modelById(S.model), ci = qIndex(S.cutoff);
+    const per = D.years.map(yr => {
+      const hits = m.curves[String(yr.year)][ci], flagged = yr.reviewed[ci];
+      return { year: yr.year, n: yr.n, frauds: yr.frauds, flagged, hits, share: yr.frauds ? hits / yr.frauds : 0 };
+    });
+
+    // bar chart
+    const W = 760, Ht = 300, mg = { l: 58, r: 20, t: 16, b: 46 }, iw = W - mg.l - mg.r, ih = Ht - mg.t - mg.b;
+    const ymaxRaw = Math.max(S.cutoff / 100, ...per.map(p => p.share)) * 1.15;
+    const yt = niceTicks(0, ymaxRaw, 5), ytop = yt[yt.length - 1];
+    const Y = v => mg.t + ih - (v / ytop) * ih;
+    const band = iw / per.length, bw = Math.min(24, band * 0.6);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${Ht}`, role: "img", "aria-label": "Share of each year's labelled frauds inside the flagged group" });
+    for (const t of yt) svg.append(sv("line", { class: "grid", x1: mg.l, x2: W - mg.r, y1: Y(t), y2: Y(t) }), sv("text", { x: mg.l - 8, y: Y(t) + 4, "text-anchor": "end" }, Math.round(t * 100) + "%"));
+    svg.append(sv("line", { class: "axis", x1: mg.l, x2: W - mg.r, y1: Y(0), y2: Y(0) }));
+    svg.append(sv("text", { x: 14, y: mg.t + ih / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${mg.t + ih / 2})` }, "Share of that year's labelled frauds caught"));
+    per.forEach((p, i) => {
+      const cx = mg.l + band * (i + 0.5), x = cx - bw / 2, y = Y(p.share), y0 = Y(0), hgt = y0 - y, r = Math.min(4, hgt);
+      const sel = p.year === S.year;
+      if (hgt > 0) svg.append(sv("path", { class: "f2", style: `fill:${MODEL_COLOR[S.model]};${sel ? "" : "opacity:.55"}`, d: `M${x},${y0} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + bw - r},${y} Q${x + bw},${y} ${x + bw},${y + r} L${x + bw},${y0} Z` }));
+      svg.append(sv("text", { x: cx, y: (hgt > 0 ? y : y0) - 6, "text-anchor": "middle", class: "lbl" }, p.frauds ? Math.round(p.share * 100) + "%" : "n/a"));
+      svg.append(sv("text", { x: cx, y: y0 + 18, "text-anchor": "middle", style: sel ? "font-weight:700;fill:var(--text-primary)" : "" }, String(p.year)));
+      const hit = sv("rect", { class: "bar", x: cx - band / 2, y: mg.t, width: band, height: ih, fill: "transparent", tabindex: 0, role: "button", "aria-label": `${p.year}: ${p.hits} of ${p.frauds} labelled frauds in the flagged group` });
+      const tipFn = e => showTip(e, String(p.year), [
+        { value: `${p.hits} of ${p.frauds}`, label: "labelled frauds in the flagged group" },
+        { value: fmtInt(p.flagged), label: `firms flagged (of ${fmtInt(p.n)})` },
+        { value: p.flagged ? pct(p.hits / p.flagged, 1) : "n/a", label: "precision" },
+        { value: pct(p.frauds / p.n, 2), label: "labelled base rate that year" }]);
+      hit.addEventListener("pointermove", tipFn);
+      hit.addEventListener("pointerleave", hideTip);
+      hit.addEventListener("focus", () => tipFn(focusPoint(hit)));
+      hit.addEventListener("blur", hideTip);
+      hit.addEventListener("click", () => { S.year = p.year; update(); });
+      hit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); S.year = p.year; update(); } });
+      svg.append(hit);
+    });
+    const yr = Y(S.cutoff / 100);
+    svg.append(sv("line", { class: "axis", x1: mg.l, x2: W - mg.r, y1: yr, y2: yr, style: "stroke:var(--text-secondary)" }),
+               sv("text", { x: W - mg.r - 4, y: yr - 5, "text-anchor": "end", class: "lbl" }, `Random picking: ${S.cutoff}%`));
+
+    // selected year
+    const sel = per.find(p => p.year === S.year), key = String(S.year);
+    const fl = m.flagged[key], topK = sel.flagged;
+    const flagRows = [];
+    for (let r = 0; r < topK; r++) flagRows.push({ cells: [String(r + 1), String(fl[2 * r]), fl[2 * r + 1] === 1 ? "✓ Yes" : "—"] });
+    const fp = m.frauds[key], fraudRows = [];
+    for (let k = 0; k < fp.length; k += 2) {
+      const rank = fp[k + 1], inside = rank <= topK;
+      fraudRows.push({ cells: [String(fp[k]), fmtInt(rank), pct(rank / sel.n, 1), inside ? "✓ In flagged group" : "Not flagged"], dim: !inside });
+    }
+    out.replaceChildren(
+      h("div", { class: "card" },
+        h("h3", {}, `Share of each year's labelled frauds inside the model's top ${S.cutoff}%`),
+        svg,
+        h("p", { class: "small muted" }, "Click a year (or press Enter on it) to list its flagged firms below. Years differ a lot because each has few frauds (2013-2014 have very few labels because enforcement lags).")),
+      h("div", { class: "card" },
+        h("h3", {}, `${S.year}: ${fmtInt(sel.n)} firm-years, ${sel.frauds} labelled frauds, ${fmtInt(sel.flagged)} flagged`),
+        h("p", {}, `${sel.hits} of ${sel.frauds} labelled frauds were in the flagged group (precision ${sel.flagged ? pct(sel.hits / sel.flagged, 1) : "n/a"}). `,
+          h("span", { class: "muted" }, "gvkey is the data vendor's company ID; the panel has no company names.")),
+        h("div", { class: "two" },
+          h("div", {}, h("h3", {}, `Flagged firm-years (top ${S.cutoff}%), highest score first`), h("div", { class: "scroll" }, simpleTable(["Rank", "gvkey", "SEC-labelled fraud"], flagRows, [0, 1]))),
+          h("div", {}, h("h3", {}, "Every labelled fraud that year and where it was ranked"), h("div", { class: "scroll" }, fraudRows.length ? simpleTable(["gvkey", "Rank", "Position", "Status"], fraudRows, [1, 2]) : h("p", { class: "muted", style: "padding:8px 10px" }, "No labelled frauds this year."))))));
+  }
+  update();
+  return root;
+}
+
+// ======================================================================================
+// boot
+// ======================================================================================
+const VIEWS = [["results", "Validated results", viewResults], ["calc", "Decision calculator", viewCalc], ["backtest", "Backtest by year", viewBacktest]];
+function showTab(id) {
+  hideTip();
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+  const v = VIEWS.find(x => x[0] === id);
+  document.getElementById("view").replaceChildren(v[2]());
+  history.replaceState(null, "", "#" + id);
+}
+async function boot() {
+  const status = document.getElementById("status");
+  try {
+    const [r, e] = await Promise.all([fetch("/api/results"), fetch("/api/evidence")]);
+    if (!r.ok) {
+      const p = await r.json().catch(() => ({}));
+      status.replaceChildren(h("div", { class: "banner warn" }, "No results to show. ", p.detail || `The server answered ${r.status}.`));
+      return;
+    }
+    D = await r.json(); EV = await e.json();
+  } catch (err) {
+    status.replaceChildren(h("div", { class: "banner warn" }, "Could not load the data from the API: ", String(err)));
+    return;
+  }
+  status.replaceChildren(D.meta.reproducesCanonical
+    ? h("div", { class: "banner" }, "✓ This export reproduces the canonical table in docs/RESEARCH.md (top 1% / top 5% hits match). Generated " + D.meta.generatedUtc.slice(0, 10) + ".")
+    : h("div", { class: "banner warn" }, "⚠ This export does NOT reproduce the canonical table in docs/RESEARCH.md. Do not quote these numbers until the difference is explained."),
+    h("p", { class: "small muted" }, D.meta.protocol));
+  const tabs = document.getElementById("tabs");
+  for (const [id, label] of VIEWS) tabs.append(h("button", { role: "tab", "data-id": id, "aria-selected": "false", onclick: () => showTab(id) }, label));
+  const start = location.hash.slice(1);
+  showTab(VIEWS.some(v => v[0] === start) ? start : "results");
+}
+boot();
+</script>
+</body>
+</html>

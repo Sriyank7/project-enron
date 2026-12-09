@@ -9,8 +9,9 @@ I built and, more importantly, tested a system that scores US companies for acco
 What I found:
 - The best models put about 3-4% of the frauds in the top 1% of firms and about 11-13% in the top 5%. That is roughly 2-4 times better than picking at random, which is real but far from perfect.
 - Famous formulas did no better than random on this data: my approximation of the Beneish M-score, and Altman Z, which is built for bankruptcy, not fraud.
+- A one-column rule, "check the biggest firms first", already beats random (bigger firms are caught more often), and it gets about half of the models' lift. The models are above it in point estimates but the data cannot confirm that, so the honest claim is no demonstrated gain beyond size.
 - The same model looks 3-4 times better if you split the data at random instead of by time. That is how many projects end up with misleadingly good numbers.
-- Turning scores into decisions: the model only pays when missing one fraud costs roughly 85 to 255 times as much as one review. Below that, review nobody. Above that, review everyone. If many frauds go uncaught in the labels, that range moves lower.
+- Turning scores into decisions: the model only pays when missing one fraud costs more than roughly 45 to 90 times as much as one review. Below that, review nobody. Above that, review a top slice of firms (wider as the cost rises); review everyone only when the cost is above about 1,200 times a review. If many frauds go uncaught in the labels, that range moves lower.
 
 ## Questions you should be able to answer
 
@@ -39,13 +40,13 @@ Altman predicts bankruptcy, meaning weak firms. Fraud firms usually look strong 
 The cost of missing one fraud, measured in units of one review. If a review costs 1 and a missed fraud costs 100, L/c is 100. The model's precision of about 1% means roughly 99 of 100 reviews find nothing, so reviewing only pays if a catch is worth more than about 100 reviews.
 
 **9. What does "coarse screen" mean?**
-The model separates the worse 20% of firms (about 1.1% fraud) from the better 80% (about 0.4%) but does not order firms well inside the worse 20%. It is good for narrowing a list, not for naming the single most likely fraud.
+The fraud rate falls in steps as the score falls: about 2.2% in the top 1%, about 1.1% across the next 19%, about 0.65% in the next 30%, about 0.3-0.4% in the next 30%, and only about 0.05-0.08% in the bottom 20% (the base rate is 0.55%). Inside the top 20% the ranking is fairly flat, so it is good for narrowing a list, not for naming the single most likely fraud. The bottom 20% is mostly tiny firms with almost no sales, and bigger firms are caught more often in general, so part of the score is simply size.
 
 **10. Is it self-learning?**
 No. It is retrained once a year on a fixed rule. Because labels arrive years late and the labelled base rate fell from 0.74% to 0.34%, the cutoffs also have to be reset every year.
 
 **11. What if many frauds are never caught?**
-Then true precision is higher than we measured and reviewing is cheaper to justify. If only a third of frauds are labelled, the window moves from about 85-255 down to about 30-85. We cannot know the true number, so it is a sensitivity analysis.
+Then true precision is higher than we measured and reviewing is cheaper to justify. If only a third of frauds are labelled, the window moves from about 85-255 down to about 30-85 (for a top-20% policy). We cannot know the true number, so it is a sensitivity analysis.
 
 **12. What are the limits?**
 Only 373 test frauds from fewer cases; US data from 1990 to 2014; the M-score is an approximation (one input missing); labels reflect enforcement, not truth; no text, auditor or insider signals because the panel cannot be joined to SEC filings for free; no India results.

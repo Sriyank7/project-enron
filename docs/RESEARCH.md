@@ -57,8 +57,8 @@ Does an interpretable composite (Beneish M-score, Altman Z-score / Z'', insider-
 - [ ] Do not label anything "verified" without a human-review gate.
 
 ### G. Dashboard and write-up
-- [ ] Dashboard shows validated results only, not demo values.
-- [ ] README leads with the honest numbers, including negative ones.
+- [x] Dashboard shows validated results only, not demo values. `validation/ModelExport` run 2026-12-10 reproduces 12/42 and 15/46; the three screens were checked on real output; evidence cards carry the Phase B, rolling, size and label-bias results with their sources. Code: `validation/ModelExport`, `dashboard/EnronDashboard`.
+- [x] README leads with the honest numbers, including negative ones (rewritten 2026-12-10; the old Enron demo is kept as Part 2, labelled illustrative).
 - [ ] Fix the known gaps listed in the README (recovery data not imported, missing endpoint, comparison page not a tab).
 
 ## Data sources (all free)
@@ -173,7 +173,7 @@ Caveats: the out-of-fold scores in each test year come from five different fold 
 
 Question: does training only on the most recent 8 years (ending at test year minus 2) beat training on all earlier years, i.e. do old fraud patterns hurt? Fixed in advance: window of 8 years, logistic (14 ratios) and LightGBM (28 raw + 14 ratios), same bootstrap. Rule: keep the rolling window only if its paired interval against the expanding window is entirely above zero at top 5% and not below zero at top 1%; otherwise keep the expanding window.
 
-A Python check of the same logic gave no evidence of drift: logistic rolling minus expanding at top 5% was -2.9 to +0.8 points, LightGBM -1.7 to +4.1, with opposite signs for the two models. C# result to be added when run.
+A Python check of the same logic gave no evidence of drift: logistic rolling minus expanding at top 5% was -2.9 to +0.8 points, LightGBM -1.7 to +4.1, with opposite signs for the two models. C# result below (run 2026-12-10).
 
 ## Signal expansion decision (checked 2026-12-09)
 
@@ -217,7 +217,7 @@ Cumulative: top 1% = 12 hits at 1.74% precision (logistic), 15 hits at 2.18% (Li
 - L/c about 100: review the top 10-20%, value +20 (logistic) to +34 (LightGBM) per 1,000 firm-years. Bootstrap intervals include zero (logistic -13.5 to +59.3, 87% of resamples positive; LightGBM -20.4 to +88.5, 90%).
 - L/c about 200: review the top 20%, value +228 (logistic) to +269 (LightGBM). Intervals exclude zero. Reviewing every firm gives about +94, so the screen adds roughly +135 to +176.
 - L/c about 500: reviewing every firm is optimal; the model adds nothing.
-- Useful window for the model: between the break-even L/c of the top 20% (about 85-93) and of the bottom 80% (about 240-255). Reviewing at random pays only above L/c of 183 (one over the base rate).
+- Useful window for the model, for a two-policy comparison (top 20% versus everyone): between the break-even L/c of the top 20% (about 85-93) and of the bottom 80% (about 240-255). Superseded in part by the Phase G finding below: finer slices show the window for a best-slice policy is about 45-1,240. Reviewing at random pays only above L/c of 183 (one over the base rate).
 
 These break-evens scale with the labelled base rate. The window is the observed one; see Phase D for what changes if many frauds are unlabelled.
 
@@ -277,3 +277,90 @@ Reading:
 - Conclusion: no detectable dependence on label count within this range. More labels might help slightly at the very top; the data neither shows nor rules that out. Hidden frauds in the training labels are unlikely to be wrecking the model.
 
 Limits: the learning curve drops whole cases at random, whereas real undetected frauds are probably not random; the hidden frauds are never added back, so this tests missing positives only, not mislabelled negatives' effect on the test labels.
+
+## Phase G finding (2026-12-10, `validation/ModelExport` and `dashboard/EnronDashboard`)
+
+`ModelExport` re-ran the two retained models and reproduced the canonical table exactly (logistic 12 / 42, LightGBM 15 / 46; intervals identical to Phase B). Reading the dashboard's real output turned up a pattern that Phase C's two-policy framing (top 20% versus everyone) hid.
+
+Labelled fraud rate by score band, firms inside each band only, 2003-2014 (base rate 0.55%):
+
+| Band | Firm-years | Logistic | LightGBM | LightGBM break-even L/c |
+|---|---|---|---|---|
+| Top 1% | 689 | 1.74% (3.2x) | 2.18% (4.0x) | about 46 |
+| 1-5% | 2,730 | 1.10% (2.0x) | 1.14% (2.1x) | about 88 |
+| 5-10% | 3,409 | 1.17% (2.1x) | 1.23% (2.3x) | about 81 |
+| 10-20% | 6,823 | 0.94% (1.7x) | 1.06% (1.9x) | about 95 |
+| 20-50% | 20,467 | 0.64% (1.2x) | 0.67% (1.2x) | about 148 |
+| 50-80% | 20,472 | 0.43% (0.8x) | 0.31% (0.6x) | about 320 |
+| 80-100% | 13,640 | 0.05% (0.1x) | 0.08% (0.1x) | about 1,240 |
+
+The same shape holds in 2003-2008 and 2009-2014 for both models (bottom 20%: 5-7 of 261 frauds early, 2-4 of 112 late).
+
+Corrections to earlier text:
+- Phase C said the model is a coarse screen of "worse 20% versus better 80%" with a useful window of about 85-255. That compared only a top-20% policy with the bottom-80% slice. The ranking is a gradient with a very quiet bottom tail: the bottom 20% holds 7-11 of 373 frauds.
+- Consequently "above L/c of about 255, review everyone is as good or better" was wrong for a best-slice policy. Skipping only the bottom slice keeps paying until L/c of about 1,240 (LightGBM) to about 1,950 (logistic). Reviewing everyone is best only above that.
+- At L/c 200 the best coarse cutoff is the top 50% (+374 per 1,000 firm-years, 95% interval +219 to +548; everyone +93), flat from the top 30% to the top 50%. The top 20% (+269) is not the optimum. Cutoffs are chosen in hindsight on the same years, and the split-sample check in Phase C already showed they drift with the base rate.
+- Phase D's windows (85-255 scaled by d) inherit the same two-policy framing; the direction of the label-bias result is unchanged, the numbers are for the top-20% policy only.
+
+Caution, not yet checked: the quiet bottom band may reflect firms the SEC rarely pursues (very small, unusual or thinly reported firms) rather than firms that rarely commit fraud. If so, "skip the bottom 20%" is partly a statement about enforcement, and label bias bites hardest there. Checked in the bottom-band check below.
+
+Dashboard design decisions: verdict and break-even window use a fixed cutoff grid (0.5, 1, 2, 3, 5, 10, 20, 30, 50, 80, 100% of firms) to limit hindsight over-fitting of the cutoff; intervals come from 1,000 firm resamples and are shown for 2003-2014 only; ModelRolling has still not been run, so the rolling-window question is open.
+
+## Phase B step 2 result: rolling window (run 2026-12-10, `validation/ModelRolling`)
+
+| Model | Top 1% caught | 95% interval | Top 5% caught | 95% interval |
+|---|---|---|---|---|
+| Logistic, expanding window | 12 (3.2%) | 1.4-5.9% | 42 (11.3%) | 7.2-15.5% |
+| Logistic, latest 8 years | 13 (3.5%) | 1.5-6.2% | 36 (9.7%) | 6.1-14.5% |
+| LightGBM, expanding window | 15 (4.0%) | 1.7-7.3% | 46 (12.3%) | 8.3-17.0% |
+| LightGBM, latest 8 years | 11 (2.9%) | 1.2-5.1% | 40 (10.7%) | 6.8-14.6% |
+
+The expanding rows reproduce the canonical table exactly. Paired differences (rolling minus expanding, percentage points; share of resamples where rolling is better): logistic top 1% -1.2 to +1.5 (0.53), top 5% -3.1 to +0.8 (0.11); LightGBM top 1% -3.3 to +1.0 (0.13), top 5% -4.9 to +1.2 (0.11).
+
+Decision by the rule fixed in advance: no interval is entirely above zero, so the rolling window is not adopted. The expanding window stays. Point estimates lean negative at the top 5% for both models, so there is no sign that old fraud patterns hurt; the Python pre-check (no evidence of drift) is confirmed.
+
+## Bottom-band check (run 2026-12-10, `validation/ModelTail`)
+
+Question: is the quiet bottom 20% (fraud rate about one tenth of the base rate) just a size effect? Same walk-forward models as ModelExport; size groups are assets terciles within each test year (409 firm-years with missing or zero assets, no frauds, shown separately). Reading rule fixed in the program header.
+
+1. Size alone predicts labelled fraud: smallest third 49 frauds in 22,611 firm-years (0.22%), middle 114 in 22,608 (0.50%), largest 210 in 22,602 (0.93%). The largest third holds 56% of the frauds.
+2. Size mix of the score tiers: the bottom 20% is 77% smallest-third firms for both models. The top 20% is 48% largest-third (logistic) and 68% largest-third (LightGBM).
+3. Bottom-band profile (LightGBM, 80-100%): median assets $7M, median sales about $0M, median panel age 6 years. LightGBM's top 1% has median assets about $8.1B; logistic (ratios only) top 1% about $0.1B.
+4. Fraud rate by score tier inside size groups (LightGBM; top 20% / middle 60% / bottom 20%): smallest third 0.48% / 0.37% / 0.04%; middle third 1.13% / 0.41% / 0.18%; largest third 1.24% / 0.72% / 0.60%. Logistic: 0.63% / 0.33% / 0.03%; 0.81% / 0.47% / 0.12%; 1.42% / 0.75% / 0.18%.
+
+Reading against the rule fixed in advance:
+- The top tier beats the middle tier inside every size group (LightGBM 1.3x, 2.8x, 1.7x; logistic 1.9x, 1.7x, 1.9x), so the lift is not only size. Several cells hold few frauds (3 to 115).
+- The bottom tier is quieter than the middle tier inside every group for logistic, and for LightGBM in the smallest and middle thirds. In the largest third LightGBM's bottom tier is not quiet (0.60% against 0.72%, on 3 frauds in 497 firm-years). So the quiet bottom is mostly a statement about tiny, near-zero-sales firms, where revenue-based misstatement is hard and the SEC may rarely look. It does not show that large firms with low scores are safe.
+- Consequence for claims: describe the bottom band as "tiny firms with almost no sales", not as a general low-risk list. Label bias bites hardest there.
+
+The size-only comparison is reported in the next section.
+
+## Size-only baseline results (run 2026-12-10, `validation/ModelSize`)
+
+Rule fixed in advance (program header): a model adds value beyond size at a cutoff only if its paired 95% interval against the size rule lies entirely above zero. Size rules rank firms by total assets or by sales, largest first, inside each test year, with no fitting. The program confirmed that its 1,000 firm resamples line up with the ones stored by ModelExport (same weighted fraud counts in every resample), so the differences are paired.
+
+Share of the 373 labelled frauds caught in the top q% of firms each year:
+
+| Rule | Top 1% | Top 5% | Top 10% | Top 20% | Top 30% | Top 50% |
+|---|---|---|---|---|---|---|
+| Largest assets first | 1.6% | 8.0% | 15.3% | 33.2% | 53.1% | 72.4% |
+| Largest sales first | 2.7% | 9.1% | 16.9% | 32.4% | 49.3% | 75.1% |
+| Logistic, 14 ratios | 3.2% | 11.3% | 22.0% | 39.1% | 57.1% | 74.5% |
+| LightGBM, 28 raw + 14 ratios | 4.0% | 12.3% | 23.6% | 42.9% | 59.5% | 79.9% |
+| Random picking | 1% | 5% | 10% | 20% | 30% | 50% |
+
+Paired differences (model minus size rule, percentage points, 95% interval; share of resamples where the model is better):
+- Logistic minus assets: top 1% -1.6 to 5.0 (0.83); top 5% -3.9 to 9.6 (0.81); top 10% -1.9 to 15.2 (0.93); top 20% -5.9 to 16.8 (0.83); top 30% -6.4 to 14.8 (0.77); top 50% -7.3 to 11.6 (0.67).
+- Logistic minus sales: top 1% -2.9 to 4.2 (0.63); top 5% -4.6 to 8.7 (0.73); top 10% -3.2 to 13.9 (0.87); top 20% -4.0 to 16.1 (0.89); top 30% -2.1 to 18.2 (0.93); top 50% -9.1 to 9.1 (0.46).
+- LightGBM minus assets: top 1% -0.7 to 5.4 (0.92); top 5% -0.3 to 8.2 (0.96); **top 10% 0.9 to 15.2 (0.98)**; top 20% -0.7 to 19.5 (0.97); top 30% -3.4 to 15.4 (0.89); top 50% -0.5 to 15.1 (0.97).
+- LightGBM minus sales: top 1% -2.2 to 4.8 (0.73); top 5% -1.0 to 7.6 (0.92); top 10% -0.6 to 13.7 (0.96); **top 20% 0.3 to 19.7 (0.98)**; top 30% -0.9 to 20.1 (0.97); top 50% -2.5 to 12.9 (0.90).
+
+Reading against the rule:
+- In point estimates both models sit above both size rules at every cutoff up to the top 30% (about 0.5 to 2.4 points at the top 1%, 2 to 4 at the top 5%, 6 to 10 at the top 20%); at the top 50% logistic is level with the sales rule (74.5% against 75.1%).
+- Only 2 of 24 paired intervals are entirely above zero (LightGBM against assets at the top 10%, against sales at the top 20%). Neighbouring cutoffs include zero, and with 24 overlapping comparisons two isolated cells are not a demonstrated gain. Verdict: **no demonstrated gain beyond size.** LightGBM leans more consistently above the size rules (share of resamples 0.73-0.98, mostly 0.89 or higher) than logistic (0.46-0.93).
+- Size alone is a strong baseline: it recovers roughly 40-70% of the models' lift over random at the top 5% and top 20% (top 20%: size +12 to +13 points over random, models +19 to +23). At the top 1% ranking by assets is no better than random (1.6% against 1%): the very largest firms are not where the labelled frauds are, which is where the models do relatively best.
+- This does not say the models learn nothing beyond size: the within-size-group results in the bottom-band check show the top tier above the middle tier in every size group. It says the evidence is too thin to separate the models from a one-column rule on this panel.
+
+Limits: only test-sample uncertainty is resampled (not retraining variance); the size rules are the two most obvious ones, other simple rules (for example accruals-only) were not tested; 24 comparisons were run, uncorrected.
+
+Claim the project can make: the models rank above random, and above size-only rules in point estimates, but a gain beyond size is not demonstrated. The earlier statement that the learned models beat random at the top 5% stands; any statement that they beat simple baselines does not.
