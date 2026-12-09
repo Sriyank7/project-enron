@@ -168,3 +168,26 @@ Random split: rows 1991-2014 split at random into 5 folds, out-of-fold scores, t
 Inflation gap: a random split makes LightGBM look about 3-4 times better at the top 1% and about 3 times better at the top 5%, with AUC rising from about 0.71 to about 0.82. The simple logistic model barely changes. The flexible model gains from seeing the same firms and neighbouring years in both train and test. This is the central evidence for the project's claim that the evaluation protocol matters.
 
 Caveats: the out-of-fold scores in each test year come from five different fold models, so ranks mix models slightly. Honest walk-forward numbers in this table come from different programs (see the run-to-run noise note in the Phase B section).
+
+## Phase B step 2: rolling window (set up 2026-12-09, `validation/ModelRolling`)
+
+Question: does training only on the most recent 8 years (ending at test year minus 2) beat training on all earlier years, i.e. do old fraud patterns hurt? Fixed in advance: window of 8 years, logistic (14 ratios) and LightGBM (28 raw + 14 ratios), same bootstrap. Rule: keep the rolling window only if its paired interval against the expanding window is entirely above zero at top 5% and not below zero at top 1%; otherwise keep the expanding window.
+
+A Python check of the same logic gave no evidence of drift: logistic rolling minus expanding at top 5% was -2.9 to +0.8 points, LightGBM -1.7 to +4.1, with opposite signs for the two models. C# result to be added when run.
+
+## Signal expansion decision (checked 2026-12-09)
+
+Question: can text, 8-K and insider signals be attached to the labelled panel for free?
+
+Findings:
+- The panel (`identifiers.csv`) holds only fyear and gvkey. No CIK, ticker or CUSIP.
+- The standard gvkey-to-CIK link table is a WRDS (Wharton) product, which needs a WRDS subscription.
+- The SEC's free `company_tickers.json` maps current tickers to CIKs. It cannot help here: the panel has no tickers, and the fraud firms are mostly delisted.
+- An R teaching package (`farr`) ships a gvkey-CIK link table of 76,346 rows. I did not verify its licence or its coverage of this panel, so it is not used.
+- The AAER label file does carry CIK, but only for fraud cases, not for the clean firm-years.
+
+An EDGAR-native panel (keyed by CIK, built from SEC filings) would avoid the problem but is small where it matters: the labelled fraud firm-years with CIK for 2009-2014 are 52, 42, 33, 29, 17 and 4 (177 in total), against 373 in the current test years, and labels stop at 2015.
+
+Decision: no text, 8-K or insider signals in this version. Financial-statement signals are where the evidence is strongest anyway (Dechow et al. 2011 found most predictive power in financial statement variables, with non-financial and market variables adding modestly). Text/8-K/insider work is listed as future work on an EDGAR-native panel, to be considered only if label access beyond 2015 (the USC AAER dataset, access unverified) is confirmed.
+
+Revised scope for the project: honest baseline and inflation evidence (done), bootstrap intervals (done), the decision layer (Phase C), label-bias sensitivity (Phase D), dashboard and write-up (Phase G). India (Phase E) stays conditional on a label count. The extraction agent (Phase F) stays after the decision layer.
