@@ -1,6 +1,6 @@
 # Project Enron: Research and Development Plan
 
-Status: plan, not results. Nothing below has been run yet.
+Status: Phase A baseline run (results at the bottom of this file). Phases B-G are still plan only.
 
 ## One-line goal
 
@@ -24,10 +24,10 @@ Does an interpretable composite (Beneish M-score, Altman Z-score / Z'', insider-
 ### A. Honest baseline (1-2 weeks)
 - [ ] Read: Bao et al. 2020 (J. Accounting Research); Dechow et al. 2011 (F-score); Beneish 1999.
 - [ ] For each paper note: random or temporal split? How were labels built?
-- [ ] Download the public Bao fraud panel (verify size and fields yourself before relying on them).
-- [ ] Check which Beneish inputs the panel's raw items cover (8-variable and 5-variable versions).
+- [x] Download the public Bao fraud panel (verify size and fields yourself before relying on them).
+- [x] Check which Beneish inputs the panel's raw items cover (8-variable and 5-variable versions). SGAI is missing from the panel.
 - [ ] Port the temporal-split guard from ReturnRisk (`DataLoader.SplitByTime`, `AssertSplitIsValid`).
-- [ ] Compute M-score and Z-score in C#. Measure top-1% and top-5% fraud capture per test year.
+- [x] Compute M-score in C#. Measure top-1% and top-5% fraud capture per test year. (Z-score / Z'' not done yet.)
 - [ ] Also run the random-split version and record the inflation gap.
 - **Gate 1:** a trustworthy baseline table exists and the inflation gap is measured.
 
@@ -85,3 +85,31 @@ Graph layer, narrative agent, recovery-company expansion, paid data, MCP server.
 - Honest out-of-time performance may be modest. That is a finding, not a failure.
 - Labels reflect enforcement, not fraud itself.
 - India may not have enough labelled cases.
+
+## Phase A results (run 2026-12-09)
+
+Data: Bao et al. JAR 2020 public panel, 146,045 firm-years (1990-2014), 964 fraud firm-years. Walk-forward test years 2003-2014 (373 fraud firm-years): train on 1991 up to test year minus 2, test on the test year. Serial-fraud fix: training labels are blanked for cases that are also frauds in the test year. Preprocessing is label-free and fitted on training rows only (median fill, clip at 1st/99th percentile). All code is C# (`validation/`).
+
+| Method | Top 1% caught | Top 5% caught | Mean AUC |
+|---|---|---|---|
+| Random picking (simulation, 200,000 draws) | about 3.7 (range 1-8) | about 18.6 (range 11-27) | 0.50 |
+| M-score, approximate, same rows (unscorable ranked last) | 5 | 26 | n/a |
+| Logistic regression, 14 ratios | 14 | 40 | 0.720 |
+| LightGBM, 14 ratios | 11 | 42 | 0.692 |
+| LightGBM, 28 raw items + 14 ratios | 13 | 50 | 0.711 |
+
+LightGBM settings were fixed before the run and not tuned on test years: 8 leaves, 100 rows minimum per leaf, learning rate 0.05, 300 trees.
+
+What the numbers say:
+- The approximate M-score is not distinguishable from random picking. The learned models are clearly above random.
+- The three learned models are not separable from each other. Top 1% moves between 11 and 14 and top 5% between 40 and 50. A Python cross-check of LightGBM (28 raw + 14 ratios) gave 12 and 41 for the same intended settings, so implementation details alone move top 5% by about 9 hits. Differences of that size are noise.
+- The serial-fraud fix matters for flexible models. LightGBM on 28 raw + 14 ratios without the fix catches 25 / 72 (AUC 0.754) against 13 / 50 (AUC 0.711) with it. The extra is the model recognising the same firms in train and test, not skill. For logistic regression the fix changes almost nothing (14 vs 15).
+
+Known limits:
+- The M-score is approximate: SGAI is missing, PP&E is gross, accruals come from the balance sheet. About 24% of firm-years cannot be scored.
+- The 373 test fraud firm-years come from fewer cases, because one case can span several years.
+- Labels for 2012-2014 are sparse because of enforcement lag (2013: 11, 2014: 4).
+- Hit counts are small, so a one-hit difference is not evidence.
+- The replication repo's numbers are self-reported and unverified.
+
+Gate 1 status: baseline table exists. Still open before the gate is fully met: the random-split run (to measure the inflation gap in the plan's sense), and Altman Z / Z''. The serial-fraud leak is a measured inflation gap of a different kind.
