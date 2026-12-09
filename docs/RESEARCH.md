@@ -27,9 +27,9 @@ Does an interpretable composite (Beneish M-score, Altman Z-score / Z'', insider-
 - [x] Download the public Bao fraud panel (verify size and fields yourself before relying on them).
 - [x] Check which Beneish inputs the panel's raw items cover (8-variable and 5-variable versions). SGAI is missing from the panel.
 - [ ] Port the temporal-split guard from ReturnRisk (`DataLoader.SplitByTime`, `AssertSplitIsValid`).
-- [x] Compute M-score in C#. Measure top-1% and top-5% fraud capture per test year. (Z-score / Z'' not done yet.)
-- [ ] Also run the random-split version and record the inflation gap.
-- **Gate 1:** a trustworthy baseline table exists and the inflation gap is measured.
+- [x] Compute M-score and Altman Z / Z'' in C#. Measure top-1% and top-5% fraud capture per test year.
+- [x] Also run the random-split version and record the inflation gap.
+- **Gate 1:** a trustworthy baseline table exists and the inflation gap is measured. PASSED 2026-12-09.
 
 ### B. Composite score
 - [ ] Add one signal at a time: insider transactions (SEC Forms 3/4/5 data sets), regulatory events, executive signals.
@@ -101,7 +101,7 @@ Data: Bao et al. JAR 2020 public panel, 146,045 firm-years (1990-2014), 964 frau
 LightGBM settings were fixed before the run and not tuned on test years: 8 leaves, 100 rows minimum per leaf, learning rate 0.05, 300 trees.
 
 What the numbers say:
-- The approximate M-score is not distinguishable from random picking. The learned models are clearly above random.
+- The approximate M-score is not distinguishable from random picking. The learned models are above random, but see the bootstrap section below: at the top 1% the margin is thin once repeated firms are accounted for.
 - The three learned models are not separable from each other. Top 1% moves between 11 and 14 and top 5% between 40 and 50. A Python cross-check of LightGBM (28 raw + 14 ratios) gave 12 and 41 for the same intended settings, so implementation details alone move top 5% by about 9 hits. Differences of that size are noise.
 - The serial-fraud fix matters for flexible models. LightGBM on 28 raw + 14 ratios without the fix catches 25 / 72 (AUC 0.754) against 13 / 50 (AUC 0.711) with it. The extra is the model recognising the same firms in train and test, not skill. For logistic regression the fix changes almost nothing (14 vs 15).
 
@@ -112,4 +112,59 @@ Known limits:
 - Hit counts are small, so a one-hit difference is not evidence.
 - The replication repo's numbers are self-reported and unverified.
 
-Gate 1 status: baseline table exists. Still open before the gate is fully met: the random-split run (to measure the inflation gap in the plan's sense), and Altman Z / Z''. The serial-fraud leak is a measured inflation gap of a different kind.
+Gate 1 status: passed. See the Gate 1 extras section below for Altman and the random-split result.
+
+## Phase B step 1 results (run 2026-12-09, `validation/ModelPhaseB`)
+
+Canonical table from now on: one program, one run, same walk-forward protocol (serial-fraud fix on), with firm-level bootstrap intervals (1,000 resamples of whole firms by gvkey, seed 7). The Phase A table above came from separate programs and is kept as history.
+
+| Model | Top 1% caught | 95% interval | Top 5% caught | 95% interval | NDCG@1% | NDCG@5% |
+|---|---|---|---|---|---|---|
+| Random picking | 1% | n/a | 5% | n/a | n/a | n/a |
+| Logistic, 14 ratios | 12 (3.2%) | 1.4-5.9% | 42 (11.3%) | 7.2-15.5% | 0.024 | 0.064 |
+| LightGBM, 28 raw + 14 ratios | 15 (4.0%) | 1.7-7.3% | 46 (12.3%) | 8.3-17.0% | 0.031 | 0.060 |
+| LightGBM + 58 trajectory features | 16 (4.3%) | 1.8-7.1% | 51 (13.7%) | 9.4-18.5% | 0.030 | 0.065 |
+| Rank-average of logistic and LightGBM | 8 (2.1%) | 0.8-3.7% | 47 (12.6%) | 8.3-17.2% | 0.019 | 0.062 |
+
+Trajectory features: for each of the 28 raw items, the change from t-1 to t and from t-2 to t-1 (scaled by average assets; csho and prcc_f as log change), plus two has-history flags. Rule fixed before the run.
+
+Paired differences (95% interval, percentage points; share of resamples where the first model is better):
+- LightGBM raw+ratios minus logistic: top 1% -2.8 to 4.4 (0.58); top 5% -4.6 to 7.2 (0.63).
+- Trajectory LightGBM minus plain LightGBM: top 1% -1.9 to 2.2 (0.46); top 5% -2.0 to 4.4 (0.78).
+- Trajectory LightGBM minus logistic: top 1% -2.5 to 4.1 (0.64); top 5% -3.7 to 8.9 (0.78).
+- Ensemble minus logistic: top 1% -3.5 to 0.6 (0.08); top 5% -3.2 to 6.5 (0.73).
+
+Conclusions:
+- All learned models are above random at the top 5% (lower bounds 7.2-9.4% against 5%). At the top 1% the lower bounds (1.4-1.8%) only just clear 1%, so evidence of skill at the very top is thin.
+- No model is demonstrably better than another. Every paired interval includes zero.
+- Trajectory features fail the adoption rule written in the code (interval entirely above zero at top 5%, not below zero at top 1%). Result: no demonstrated gain. The point estimate is the best in the table, but the data cannot separate it from plain LightGBM.
+- The rank-average ensemble probably hurts the very top (top 1% difference -3.5 to 0.6; better in only 8% of resamples). Reported as a negative result.
+- Re-running one program reproduces its output exactly (`ModelLgbm` was re-run and matched line for line). But different programs with the same intended settings differ by a few hits: LightGBM gave 13 / 50 in `ModelLgbm` and 15 / 46 here, and logistic gave 14 / 40 in `ModelBaseline` and 12 / 42 here. The cause is not verified. Differences of a few hits should be treated as implementation sensitivity, not evidence.
+
+What the interval does not cover: retraining variance (only test-sample uncertainty is resampled); firms are the resampling unit, which treats a firm's different cases as one cluster.
+
+## Gate 1 extras (run 2026-12-09, `validation/ModelExtras`)
+
+### Altman Z and Z'' (no training, same test years 2003-2014, 373 frauds)
+
+| Score | Top 1% | Top 5% | Mean AUC |
+|---|---|---|---|
+| Altman Z, low Z = risky (as designed) | 0 | 1 (0.3%) | 0.419 |
+| Altman Z'', low Z = risky (as designed) | 0 | 1 (0.3%) | 0.404 |
+| Altman Z, reversed (post-hoc, not a model) | 0 | 13 (3.5%) | 0.587 |
+| Altman Z'', reversed (post-hoc, not a model) | 0 | 7 (1.9%) | 0.602 |
+
+Altman measures bankruptcy distress, not fraud. As designed it ranks below random, because fraud firms usually look healthy and growing. The reversed direction is a post-hoc flip chosen after seeing the result, so it is reported only to explain the sign, not as a model.
+
+### Random 5-fold split versus honest walk-forward
+
+Random split: rows 1991-2014 split at random into 5 folds, out-of-fold scores, top-k taken within each test year 2003-2014, no serial-fraud fix. Three seeds.
+
+| Model | Honest walk-forward (top 1% / top 5% / AUC) | Random split, three seeds |
+|---|---|---|
+| Logistic, 14 ratios | 12 / 42 / about 0.72 | 15-18 / 37-42 / 0.72 |
+| LightGBM, 28 raw + 14 ratios | 15 / 46 / about 0.71 | 48-65 / 119-140 / 0.81-0.83 |
+
+Inflation gap: a random split makes LightGBM look about 3-4 times better at the top 1% and about 3 times better at the top 5%, with AUC rising from about 0.71 to about 0.82. The simple logistic model barely changes. The flexible model gains from seeing the same firms and neighbouring years in both train and test. This is the central evidence for the project's claim that the evaluation protocol matters.
+
+Caveats: the out-of-fold scores in each test year come from five different fold models, so ranks mix models slightly. Honest walk-forward numbers in this table come from different programs (see the run-to-run noise note in the Phase B section).
