@@ -37,10 +37,10 @@ Does an interpretable composite (Beneish M-score, Altman Z-score / Z'', insider-
 - **Gate 2:** composite beats plain M-score out-of-time, or it does not. Either way, write it up. If it does not, stop adding signals.
 
 ### C. Decision layer
-- [ ] Turn scores into "investigate or not": investigate when p x loss-if-missed > review cost.
-- [ ] Define four user profiles with their own cost ratios: auditor, lender, retail investor, regulator.
-- [ ] Sweep the cost ratio and show where the same score helps one user and not another.
-- [ ] Source cost ranges from the literature (Beneish cost-of-errors work, audit-hour pricing). Report as ranges, not one true number.
+- [x] Turn scores into "investigate or not": investigate when p x loss-if-missed > review cost. Done as value = hits x (L/c) - firms reviewed.
+- [ ] Define four user profiles with their own cost ratios: auditor, lender, retail investor, regulator. NOT DONE: no sourced per-user ratios yet. The sweep over L/c stands in for it; the regulator is better modelled as a fixed review capacity.
+- [x] Sweep the cost ratio and show where the same score helps one user and not another.
+- [ ] Source cost ranges from the literature (Beneish cost-of-errors work, audit-hour pricing). Report as ranges, not one true number. PARTIAL: only abstract-level sources read (see Phase C results).
 
 ### D. Label-bias check
 - [ ] Enforcement-based labels mean "unlabeled" = "not caught", not "clean".
@@ -191,3 +191,50 @@ An EDGAR-native panel (keyed by CIK, built from SEC filings) would avoid the pro
 Decision: no text, 8-K or insider signals in this version. Financial-statement signals are where the evidence is strongest anyway (Dechow et al. 2011 found most predictive power in financial statement variables, with non-financial and market variables adding modestly). Text/8-K/insider work is listed as future work on an EDGAR-native panel, to be considered only if label access beyond 2015 (the USC AAER dataset, access unverified) is confirmed.
 
 Revised scope for the project: honest baseline and inflation evidence (done), bootstrap intervals (done), the decision layer (Phase C), label-bias sensitivity (Phase D), dashboard and write-up (Phase G). India (Phase E) stays conditional on a label count. The extraction agent (Phase F) stays after the decision layer.
+
+## Phase C results (run 2026-12-10, `validation/ModelDecision`)
+
+Rule, fixed in advance: reviewing a flagged firm costs c; catching a fraud avoids a loss L; value of reviewing the top q% = hits x (L/c) - firms reviewed (in units of c). L/c is user-specific, so it is swept (10 to 500), not assumed. Same walk-forward as before, test years 2003-2014, 373 frauds in 68,230 firm-years (base rate 0.55%).
+
+### Precision by score slice (what the next slice of firms is worth)
+
+| Slice | Logistic precision | LightGBM precision |
+|---|---|---|
+| Top 0.5% | 1.15% | 2.30% |
+| 0.5-1% | 2.35% | 2.05% |
+| 1-2% | 1.03% | 1.17% |
+| 2-3% | 1.32% | 0.29% |
+| 3-5% | 1.03% | 1.54% |
+| 5-10% | 1.17% | 1.23% |
+| 10-20% | 0.94% | 1.06% |
+| Bottom 80% | 0.42% | 0.39% |
+
+Cumulative: top 1% = 12 hits at 1.74% precision (logistic), 15 hits at 2.18% (LightGBM). Top 20% captures 39.1% (logistic) and 42.9% (LightGBM) of frauds. The ranking is flat inside the top 20% and drops sharply below it: the model works as a coarse screen (worse 20% versus better 80%), not as a fine ranker.
+
+### Where the model pays (break-even L/c)
+
+- L/c of 50 or less: no cutoff pays for logistic; LightGBM's top 1% is worth +0.89 per 1,000 firm-years, with a bootstrap interval of -5.7 to +9.7, so nothing reliably pays.
+- L/c about 100: review the top 10-20%, value +20 (logistic) to +34 (LightGBM) per 1,000 firm-years. Bootstrap intervals include zero (logistic -13.5 to +59.3, 87% of resamples positive; LightGBM -20.4 to +88.5, 90%).
+- L/c about 200: review the top 20%, value +228 (logistic) to +269 (LightGBM). Intervals exclude zero. Reviewing every firm gives about +94, so the screen adds roughly +135 to +176.
+- L/c about 500: reviewing every firm is optimal; the model adds nothing.
+- Useful window for the model: between the break-even L/c of the top 20% (about 85-93) and of the bottom 80% (about 240-255). Reviewing at random pays only above L/c of 183 (one over the base rate).
+
+These break-evens scale with the labelled base rate. The window is the observed one; see Phase D for what changes if many frauds are unlabelled.
+
+### Split-sample check (cutoff chosen on 2003-2008, used on 2009-2014)
+
+The labelled base rate fell from 0.74% (2003-2008) to 0.34% (2009-2014). A cutoff chosen in the first period lost money in the second at L/c of 100 and 200 (logistic -60.9 and -322.5 per 1,000 firm-years, against best-possible +2.0 and +78.2; LightGBM -54.9 and -322.5, against +11.1 and +90.3). The labelled base rate is partly deflated by enforcement lag in recent years, and may partly reflect real change; the data cannot separate the two. Consequence: cutoffs must be re-set every year from the user's own base rate. They are not constants.
+
+### Literature context (abstract-level sources only)
+
+Beneish's M-score cutoffs were tied to relative error costs of 10:1, 20:1 and 40+:1. Beneish and Vorst (2021/2022) compare seven models with a cost-based measure estimated separately for auditors, investors and regulators, and report that even the best models trade false to true positives at rates exceeding 100:1; for regulators several models are economically viable because their false-positive costs are limited by the number of investigations they can start. Our false-to-true ratios are about 42-96 in the top slices and 84-93 over the top 20%, the same order of magnitude. Their full per-user cost estimates were not read.
+
+### What this means for the product
+
+- The dashboard should not show "fraud probability". It should show the break-even table and let the user enter L/c, with "review nobody" as a valid answer.
+- A regulator-style user is better modelled as a fixed capacity (top 1%: 12-15 hits, precision 1.7-2.2%, about 3-4 times random), not as a cost threshold.
+- Recalibrate cutoffs yearly.
+
+## Phase D plan: label-bias sensitivity
+
+Labels come from SEC enforcement, so an unlabelled firm-year is "not caught", not "clean". Dyck, Morse and Zingales estimate that in normal times only about one-third of corporate frauds are detected (a bound; their definition of fraud is broader than SEC AAERs). If a fraction d of true frauds is ever labelled and detection does not depend on the model score, true precision is observed precision divided by d, and every break-even L/c above shrinks by the factor d. The useful window of about 85-255 becomes about 43-128 at d = 0.5, about 28-85 at d = 0.33 and about 21-64 at d = 0.25. If detection depends on the score (for example, high-scoring firms are scrutinised more), the shift differs in direction and size, so this is a sensitivity analysis and not a correction. The ReturnRisk selective-labeling sweep is the template.
