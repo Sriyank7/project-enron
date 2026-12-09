@@ -43,8 +43,8 @@ Does an interpretable composite (Beneish M-score, Altman Z-score / Z'', insider-
 - [ ] Source cost ranges from the literature (Beneish cost-of-errors work, audit-hour pricing). Report as ranges, not one true number. PARTIAL: only abstract-level sources read (see Phase C results).
 
 ### D. Label-bias check
-- [ ] Enforcement-based labels mean "unlabeled" = "not caught", not "clean".
-- [ ] Test sensitivity of results to this, in the style of the ReturnRisk selective-labeling sweep.
+- [x] Enforcement-based labels mean "unlabeled" = "not caught", not "clean".
+- [x] Test sensitivity of results to this, in the style of the ReturnRisk selective-labeling sweep. Done two ways: analytic detection-rate sweep and a positive-label learning curve (Phase D results).
 
 ### E. India extension (conditional)
 - [ ] Count labelled Indian cases first: SEBI orders, NFRA orders, BSE auditor-resignation and forensic-audit disclosures.
@@ -238,3 +238,42 @@ Beneish's M-score cutoffs were tied to relative error costs of 10:1, 20:1 and 40
 ## Phase D plan: label-bias sensitivity
 
 Labels come from SEC enforcement, so an unlabelled firm-year is "not caught", not "clean". Dyck, Morse and Zingales estimate that in normal times only about one-third of corporate frauds are detected (a bound; their definition of fraud is broader than SEC AAERs). If a fraction d of true frauds is ever labelled and detection does not depend on the model score, true precision is observed precision divided by d, and every break-even L/c above shrinks by the factor d. The useful window of about 85-255 becomes about 43-128 at d = 0.5, about 28-85 at d = 0.33 and about 21-64 at d = 0.25. If detection depends on the score (for example, high-scoring firms are scrutinised more), the shift differs in direction and size, so this is a sensitivity analysis and not a correction. The ReturnRisk selective-labeling sweep is the template.
+
+## Phase D results (run 2026-12-10, `validation/ModelLabelBias`)
+
+### Part 1: if only a fraction d of true frauds is ever labelled (analytic)
+
+Window = range of L/c in which the model beats both "review nobody" and "review everyone". A: detection does not depend on the score, so the model sees hidden frauds as well as labelled ones. B: hidden frauds are spread evenly over all firm-years, so the model is blind to them. The real world lies between A and B.
+
+| d | Logistic, A | Logistic, B | LightGBM, A | LightGBM, B |
+|---|---|---|---|---|
+| 1.00 (as measured) | 94-240 | 94-240 | 85-256 | 85-256 |
+| 0.50 | 47-120 | 62-104 | 43-128 | 58-107 |
+| 0.33 | 31-80 | 46-66 | 28-85 | 44-67 |
+| 0.25 | 23-60 | 37-49 | 21-64 | 36-49 |
+
+True precision of the top 1% would be 3.5-8.7% under A and 2.3-3.8% under B for d between 0.5 and 0.25 (observed 1.7-2.2%). Direction is the robust result: if detection is poor, the window moves down by a factor of about 1.5 to 4, so reviewing is easier to justify than the labelled data alone says. Dyck, Morse and Zingales put normal-times detection at about one-third (a bound, with a broader fraud definition than SEC AAERs), so d is uncertain. This is a sensitivity analysis, not a correction.
+
+### Part 2: positive-label learning curve
+
+Only 50% or 25% of fraud cases kept as training positives (the rest labelled clean in training only), two random draws per level, scored against unchanged test labels. Share of the 373 test frauds caught, with the paired bootstrap interval for the change versus full labels (points):
+
+| Model, keep, draw | Top 1% (change) | Top 5% (change) |
+|---|---|---|
+| Logistic, full labels | 3.2% | 11.3% |
+| keep 50%, draw 1 | 3.2% (-1.6 to +0.7) | 11.0% (-1.3 to +1.5) |
+| keep 50%, draw 2 | 1.6% (-3.5 to 0.0) | 11.3% (-2.5 to +1.7) |
+| keep 25%, draw 1 | 3.2% (-2.2 to +1.0) | 11.3% (-1.9 to +2.4) |
+| keep 25%, draw 2 | 2.4% (-3.2 to +0.5) | 8.3% (-4.6 to -0.7) |
+| LightGBM, full labels | 4.0% | 12.3% |
+| keep 50%, draw 1 | 2.4% (-3.9 to +0.8) | 12.3% (-3.1 to +2.9) |
+| keep 50%, draw 2 | 2.7% (-5.1 to +1.4) | 14.7% (-2.5 to +5.9) |
+| keep 25%, draw 1 | 3.5% (-3.1 to +1.6) | 12.9% (-3.5 to +4.6) |
+| keep 25%, draw 2 | 3.5% (-4.3 to +2.6) | 13.1% (-3.8 to +5.8) |
+
+Reading:
+- Removing half or three quarters of the training frauds does not produce a clear loss. Fifteen of the sixteen paired intervals include zero. The one that does not (logistic, keep 25%, draw 2, top 5%) is about what one significant result in sixteen comparisons would give by chance.
+- There is a faint pattern at the very top: all eight top-1% point changes are zero or negative (average about -0.8 points, about 3 frauds out of 373). The data cannot confirm it. Keeping 25% does no worse than keeping 50%, so the curve is not monotone, which says noise dominates.
+- Conclusion: no detectable dependence on label count within this range. More labels might help slightly at the very top; the data neither shows nor rules that out. Hidden frauds in the training labels are unlikely to be wrecking the model.
+
+Limits: the learning curve drops whole cases at random, whereas real undetected frauds are probably not random; the hidden frauds are never added back, so this tests missing positives only, not mislabelled negatives' effect on the test labels.
